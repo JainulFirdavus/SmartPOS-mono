@@ -1,0 +1,32 @@
+# docker compose up --build   → web on :3100, API on :8080, Postgres 16 with one "smartpos" database.
+# Put real secrets in a .env file next to this one before deploying (JWT_SECRET, PUBLIC_WEB_URL, MAIL_*).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: smartpos
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/smartpos
+      DATA_DIR: /data
+      API_URL: http://127.0.0.1:8080
+    volumes:
+      - appdata:/data
+    ports:
+      - "3100:3100"
+      - "8080:8080"
+volumes:
+  pgdata:
+  appdata:

@@ -1,0 +1,13 @@
+{
+  "name": "@rp/shared",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Code shared by the server and the web app: plans and features, money and tax, ESC/POS receipts. No Node imports.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./features": "./src/features.ts",
+    "./money": "./src/money.ts",
+    "./escpos": "./src/escpos.ts"
+  }
+}
