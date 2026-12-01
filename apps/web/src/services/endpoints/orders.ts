@@ -47,4 +47,11 @@ export const ordersEndpoints = {
   feedback: '/orders/feedback',
 
   publicTable: (token: string) => `/orders/public/tables/${q(token)}`,
+  /** Guest places an order from a table QR. */
+  publicTableOrders: (token: string) => `/orders/public/tables/${q(token)}/orders`,
+  /** Guest calls a waiter or asks for the bill. */
+  publicTableCall: (token: string) => `/orders/public/tables/${q(token)}/call`,
+  /** Guest order tracking page. */
+  publicOrder: (token: string) => `/orders/public/orders/${q(token)}`,
+  publicOrderFeedback: (token: string) => `/orders/public/orders/${q(token)}/feedback`,
 }

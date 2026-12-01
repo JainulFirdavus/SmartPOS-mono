@@ -14,3 +14,9 @@ export type Order = { id: string; number: string; channel: Channel; type: string
 export type Bill = { id: string; label: string; type: 'dine_in' | 'takeaway' | 'delivery'; tableId: string | null; guests: number; version: number; subtotal: number; itemCount: number; openedAt: string; orders: Order[]; customerName?: string | null; isSplit: boolean }
 
 export type Boot = { outletId: string; settings: Settings; bills: Bill[]; pendingOrders: Order[]; entitlements: Entitlements; shift: any }
+
+export type OrderType = Bill['type']
+/** A waiter call or bill request from a guest's phone. */
+export type TableCall = { id: string; tableName: string; reason: string; at: string }
+/** Which popup is open on the register. */
+export type PosModal = null | 'tables' | 'incoming' | 'custom' | 'discount' | 'pay' | 'shift' | 'menu' | 'bills' | 'merge' | 'move' | 'split' | 'cancel'

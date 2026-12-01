@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useRealtime } from '@/services/realtime'
+import { API_PREFIX } from '@/config/api'
+import { catalogEndpoints, ordersEndpoints } from '@/services/endpoints'
 
 type Tracked = {
   number: string; status: string; type: string; tableName: string | null; storeName: string; currency: string; paid: boolean; subtotal: number
@@ -37,7 +39,7 @@ export default function OrderTracker({ token }: { token: string }) {
   const [accent, setAccent] = useState('#f97316')
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/orders/public/orders/${token}`, { cache: 'no-store' })
+    const res = await fetch(`${API_PREFIX}${ordersEndpoints.publicOrder(token)}`, { cache: 'no-store' })
     const data = await res.json().catch(() => null)
     if (!res.ok) return setError(data?.error ?? 'Order not found')
     setOrder(data)
@@ -46,7 +48,7 @@ export default function OrderTracker({ token }: { token: string }) {
   useEffect(() => { void load() }, [load])
   useEffect(() => {
     if (!order?.tableToken) return
-    fetch(`/api/orders/public/tables/${order.tableToken}`).then((r) => r.json()).then((t) => fetch(`/api/catalog/public/menu/${t.restaurant.slug}`)).then((r) => r.json()).then((m) => m?.accentColor && setAccent(m.accentColor)).catch(() => {})
+    fetch(`${API_PREFIX}${ordersEndpoints.publicTable(order.tableToken)}`).then((r) => r.json()).then((t) => fetch(`${API_PREFIX}${catalogEndpoints.publicMenu(t.restaurant.slug)}`)).then((r) => r.json()).then((m) => m?.accentColor && setAccent(m.accentColor)).catch(() => {})
   }, [order?.tableToken])
 
   useRealtime(null, (e) => {
@@ -55,7 +57,7 @@ export default function OrderTracker({ token }: { token: string }) {
   }, { watch: { track: token } })
 
   async function sendFeedback() {
-    const res = await fetch(`/api/orders/public/orders/${token}/feedback`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rating, comment: comment || undefined }) })
+    const res = await fetch(`${API_PREFIX}${ordersEndpoints.publicOrderFeedback(token)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rating, comment: comment || undefined }) })
     if (res.ok || res.status === 409) setSent(true)
   }
 
@@ -89,7 +91,7 @@ export default function OrderTracker({ token }: { token: string }) {
 
       <section className="mbt-card mbt-actions">
         {order.tableToken && <a className="mbt-link" href={`/table/${order.tableToken}`}>+ Order more</a>}
-        {order.tableToken && <button type="button" className="mbt-link ghost" style={{ border: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => fetch(`/api/orders/public/tables/${order.tableToken}/call`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"reason":"bill"}' })}>🧾 Ask for the bill</button>}
+        {order.tableToken && <button type="button" className="mbt-link ghost" style={{ border: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => fetch(`${API_PREFIX}${ordersEndpoints.publicTableCall(order.tableToken!)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"reason":"bill"}' })}>🧾 Ask for the bill</button>}
       </section>
 
       {(order.paid || ['served', 'completed', 'ready'].includes(order.status)) && !order.feedbackGiven && <section className="mbt-card mbt-head">

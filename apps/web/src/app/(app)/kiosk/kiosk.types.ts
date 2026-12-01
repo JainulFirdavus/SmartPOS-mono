@@ -11,3 +11,8 @@ export type Line = { key: string; itemId: string; name: string; unit: number; qt
 export type KioskDish = Menu['categories'][number]['items'][number] & { isSpicy?: boolean; isVegetarian?: boolean; isChefSpecial?: boolean }
 
 export type Step = 'attract' | 'menu' | 'review' | 'done'
+
+export type KioskRestaurant = Menu['restaurant']
+export type KioskCategory = Menu['categories'][number]
+/** The order the kiosk just placed (shown on the "done" screen). */
+export type PlacedOrder = { number: string; status: string; total: number }

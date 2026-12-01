@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import type { CartLine, TableInfo } from '../menu.types'
 import { CloseIcon, MinusIcon, PlusIcon } from './icons'
+import { API_PREFIX } from '@/config/api'
+import { ordersEndpoints } from '@/services/endpoints'
 
 export function CartSheet({ table, cart, setCart, money, total, onClose, onPlaced }: { table: TableInfo; cart: CartLine[]; setCart: (fn: (c: CartLine[]) => CartLine[]) => void; money: (n: number) => string; total: number; onClose: () => void; onPlaced: (token: string) => void }) {
   const [name, setName] = useState('')
@@ -26,7 +28,7 @@ export function CartSheet({ table, cart, setCart, money, total, onClose, onPlace
     setError(null)
     try {
       try { localStorage.setItem('rp.guest', JSON.stringify({ name, phone })) } catch { /* ignore */ }
-      const res = await fetch(`/api/orders/public/tables/${table.token}/orders`, {
+      const res = await fetch(`${API_PREFIX}${ordersEndpoints.publicTableOrders(table.token)}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ type, note: note.trim() || undefined, customerName: name.trim() || undefined, customerPhone: phone.trim() || undefined, lines: cart.map((l) => ({ itemId: l.itemId, qty: l.qty, modifierIds: l.modifierIds, note: l.note || undefined })) }),

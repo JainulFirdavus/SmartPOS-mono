@@ -1,0 +1,51 @@
+'use client'
+
+import { Bluetooth, Printer, ReceiptText, RefreshCw, UserRound, Vault } from 'lucide-react'
+import { Button, Modal, useUI } from '@/components/ui'
+import { ordersEndpoints } from '@/services/endpoints'
+import { connectBluetooth, connectUsb, setLocalPrinterMode, type PrinterMode } from '@/services/printing'
+import type { RegisterData } from '../hooks/use-register-data'
+
+type Props = { data: RegisterData; deviceId?: string; canLock: boolean; onShift: () => void; onLock: () => void; onClose: () => void }
+
+/** Register menu: shift and cash count, open the drawer, this device's receipt printer, display code, refresh, lock. */
+export function RegisterMenuModal({ data, deviceId, canLock, onShift, onLock, onClose }: Props) {
+  const { toast } = useUI()
+  const choosePrinter = async (m: PrinterMode) => {
+    try {
+      if (m === 'bluetooth') await connectBluetooth()
+      if (m === 'usb') await connectUsb()
+      setLocalPrinterMode(m)
+      data.setPrinterMode(m)
+      toast(`Printing via ${m}`)
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    }
+  }
+  const noSale = async () => {
+    await data.call(ordersEndpoints.openDrawer, { body: { reason: 'no_sale', note: 'Opened from POS menu' } }).catch(() => {})
+    toast('Drawer open logged')
+  }
+  return (
+    <Modal open onClose={onClose} size="sm" title="Register">
+      <div className="grid gap-2">
+        <Button variant="secondary" size="lg" icon={<Vault className="size-5" />} onClick={onShift}>{data.boot?.shift ? 'Close shift / cash count' : 'Open shift'}</Button>
+        <Button variant="secondary" size="lg" icon={<ReceiptText className="size-5" />} onClick={() => void noSale()}>Open cash drawer (no sale)</Button>
+        <div className="mt-2 text-xs font-bold uppercase tracking-wide text-muted">Receipt printer on this device</div>
+        <div className="grid grid-cols-2 gap-2">
+          {(['browser', 'network', 'bluetooth', 'usb'] as PrinterMode[]).map((m) => (
+            <Button key={m} variant={data.printerMode === m ? 'primary' : 'secondary'} onClick={() => void choosePrinter(m)} icon={m === 'bluetooth' ? <Bluetooth className="size-4" /> : <Printer className="size-4" />}>{m === 'browser' ? 'Print dialog' : m[0].toUpperCase() + m.slice(1)}</Button>
+          ))}
+        </div>
+        {deviceId && (
+          <div className="mt-2 rounded-2xl bg-surface-2 p-3 text-sm">
+            Customer display code: <b className="font-display text-lg tracking-widest">{deviceId.slice(0, 8)}</b>
+            <div className="text-xs text-muted">Pair a screen as “Customer display” and enter this code on it.</div>
+          </div>
+        )}
+        <Button variant="ghost" icon={<RefreshCw className="size-4" />} onClick={() => { data.reloadAll(); onClose() }}>Refresh</Button>
+        {canLock && <Button variant="ghost" icon={<UserRound className="size-4" />} onClick={onLock}>Switch staff (lock)</Button>}
+      </div>
+    </Modal>
+  )
+}
