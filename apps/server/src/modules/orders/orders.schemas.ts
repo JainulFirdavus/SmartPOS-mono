@@ -75,6 +75,9 @@ export const settingsBody = z.object({
     namesColor: z.enum(['none', 'category']).optional(), // tint tiles with their category's colour
     namesHeaders: z.boolean().optional(), // category title above each group
     namesFont: z.enum(['normal', 'bold']).optional(),
+    /* On-screen keyboard for touch screens: off, only on touch screens, or always (each device can override it) */
+    keyboard: z.enum(['off', 'touch', 'on']).optional(),
+    keyboardSize: z.enum(['sm', 'md', 'lg']).optional(),
   }),
   // glassPopups: frosted-glass popups and dialogs on the portal, POS and kiosk (off unless the restaurant turns it on).
   appearance: z.object({ admin: appearanceSchema, pos: appearanceSchema, glassPopups: z.boolean().optional() }),

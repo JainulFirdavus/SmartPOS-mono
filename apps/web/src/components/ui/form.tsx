@@ -45,7 +45,9 @@ export function Segmented<T extends string>({ value, onChange, options, size = '
   return (
     <div className={cx('inline-flex rounded-2xl bg-surface-2 p-1', className)} role="radiogroup">
       {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)} className={cx('flex-1 rounded-xl font-semibold transition whitespace-nowrap cursor-pointer', size === 'sm' ? 'h-8 px-3 text-xs' : size === 'lg' ? 'h-12 px-5 text-base' : 'h-9 px-4 text-sm', value === o.value ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink')}>
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)} className={cx('flex-1 rounded-xl border-2 font-semibold transition whitespace-nowrap cursor-pointer', size === 'sm' ? 'h-8 px-3 text-xs' : size === 'lg' ? 'h-12 px-5 text-base' : 'h-9 px-4 text-sm',
+          // The chosen option gets a border in the theme colour, so it stands out on light and glass themes too.
+          value === o.value ? 'border-primary bg-surface font-bold text-ink shadow-card' : 'border-transparent text-muted hover:text-ink')}>
           {o.label}
         </button>
       ))}

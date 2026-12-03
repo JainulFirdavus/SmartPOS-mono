@@ -31,6 +31,10 @@ export function PosTab({ s, set, setIn, onOpenAppearance }: SettingsTabProps & {
             <Field label="Order panel width"><Segmented value={l.cartWidth ?? 'md'} onChange={(v) => setIn('posLayout', 'cartWidth', v)} options={[{ value: 'sm', label: 'Narrow' }, { value: 'md', label: 'Normal' }, { value: 'lg', label: 'Wide' }]} /></Field>
             {!names && <Toggle checked={l.showImages} onChange={(v) => setIn('posLayout', 'showImages', v)} label="Show dish photos" />}
             <Toggle checked={l.showStock} onChange={(v) => setIn('posLayout', 'showStock', v)} label="Show stock left" />
+            <Field label="On-screen keyboard" hint="For touch screens with no keyboard plugged in. Number boxes get a number pad, phone boxes a phone pad. Each POS can override this in its Register menu.">
+              <Segmented value={l.keyboard ?? 'off'} onChange={(v) => setIn('posLayout', 'keyboard', v)} options={[{ value: 'off', label: 'Off' }, { value: 'touch', label: 'Touch screens' }, { value: 'on', label: 'Always' }]} />
+            </Field>
+            {(l.keyboard ?? 'off') !== 'off' && <Field label="Keyboard key size"><Segmented value={l.keyboardSize ?? 'md'} onChange={(v) => setIn('posLayout', 'keyboardSize', v)} options={[{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }]} /></Field>}
             <Field label="New orders start as"><Segmented value={s.defaultOrderType} onChange={(v) => set('defaultOrderType', v)} options={[{ value: 'dine_in', label: 'Dine-in' }, { value: 'takeaway', label: 'Takeaway' }]} /></Field>
           </div>
         </Card>
@@ -43,7 +47,7 @@ export function PosTab({ s, set, setIn, onOpenAppearance }: SettingsTabProps & {
                   options={[{ value: '0', label: 'Auto' }, ...[3, 4, 5, 6, 8].map((n) => ({ value: String(n), label: String(n) }))]} />
               </Field>
               <Field label="Name text"><Segmented value={l.namesFont ?? 'bold'} onChange={(v) => setIn('posLayout', 'namesFont', v)} options={[{ value: 'normal', label: 'Normal' }, { value: 'bold', label: 'Bold' }]} /></Field>
-              <Toggle checked={(l.namesColor ?? 'category') === 'category'} onChange={(v) => setIn('posLayout', 'namesColor', v ? 'category' : 'none')} label="Colour tiles by category" description="Each category's colour is set in the list on the right, or in Menu & dishes" />
+              <Toggle checked={(l.namesColor ?? 'category') === 'category'} onChange={(v) => setIn('posLayout', 'namesColor', v ? 'category' : 'none')} label="Colour tiles by category" description="Set each category's colour in Category order below, or in Menu & dishes" />
               <Toggle checked={l.namesHeaders ?? true} onChange={(v) => setIn('posLayout', 'namesHeaders', v)} label="Category headings" description="A title above each group that stays at the top while you scroll" />
               <Toggle checked={!!l.namesShowPrice} onChange={(v) => setIn('posLayout', 'namesShowPrice', v)} label="Show price under the name" />
             </div>

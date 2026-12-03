@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { Spinner } from '@/components/ui'
+import { OnScreenKeyboard, type KeyboardSize } from '@/components/on-screen-keyboard'
 import { ThemeRoot, type Appearance } from '@/components/theme'
 import { cx } from '@/lib/format'
 import { CartPanel } from './components/cart/cart-panel'
@@ -15,6 +16,7 @@ import { RegisterModals } from './components/register-modals'
 import { TableCalls } from './components/table-calls'
 import { useCardScanner } from './hooks/use-card-scanner'
 import { useCustomerDisplay } from './hooks/use-customer-display'
+import { keyboardOn, useKeyboardPref } from './hooks/use-keyboard-pref'
 import { useRegisterData } from './hooks/use-register-data'
 import { useRegisterOrder } from './hooks/use-register-order'
 import { posLayoutClasses } from './pos.constants'
@@ -28,6 +30,7 @@ export default function Terminal({ token, mode, deviceType, deviceId, onLock }: 
   const display = useCustomerDisplay(data, o, deviceId)
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
+  const [keyboardPref] = useKeyboardPref()
   const { boot, menu } = data
   const scroller = useRef<HTMLDivElement>(null)
   const jumping = useRef(0)
@@ -87,7 +90,7 @@ export default function Terminal({ token, mode, deviceType, deviceId, onLock }: 
   const cartPanel = <CartPanel o={o} isWaiter={data.me?.role === 'waiter'} />
 
   return (
-    <ThemeRoot theme="pos" preset={preset} appearance={aurora ? posLook : undefined} glass={glass} className="flex h-dvh flex-col overflow-hidden">
+    <ThemeRoot theme="pos" preset={preset} appearance={aurora ? posLook : undefined} glass={glass} className="flex h-dvh flex-col overflow-hidden pb-[var(--osk-h,0px)]">
       <PosHeader restaurantName={menu.restaurant.name} orderType={o.orderType} typeLocked={!!o.bill} onType={o.chooseType} pendingCount={boot.pendingOrders.length} billCount={boot.bills.length}
         online={data.online} userName={data.me?.name} canLock={canLock} onLock={lock} onOpen={o.setModal} />
       {data.calls.length > 0 && <TableCalls calls={data.calls} onDismiss={data.dismissCall} />}
@@ -108,6 +111,7 @@ export default function Terminal({ token, mode, deviceType, deviceId, onLock }: 
       </div>
 
       <MobileCart count={o.itemCount} label={o.contextLabel} total={o.money(o.preview?.total ?? 0)} open={o.cartOpen} onOpen={() => o.setCartOpen(true)} onClose={() => o.setCartOpen(false)}>{cartPanel}</MobileCart>
+      <OnScreenKeyboard enabled={keyboardOn(keyboardPref, layout.keyboard)} size={(layout.keyboardSize ?? 'md') as KeyboardSize} />
       <RegisterModals data={data} o={o} menu={menu} deviceId={deviceId} canLock={canLock} onLock={lock} onPay={(p) => o.pay(p, display.saleComplete)} onPromptPayment={display.promptPayment} />
     </ThemeRoot>
   )

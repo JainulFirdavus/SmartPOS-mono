@@ -1,10 +1,11 @@
 'use client'
 
-import { Bluetooth, Monitor, Printer, ReceiptText, RefreshCw, Settings, UserRound, Vault } from 'lucide-react'
-import { Button, Modal, useUI } from '@/components/ui'
+import { Bluetooth, Keyboard, Monitor, Printer, ReceiptText, RefreshCw, Settings, UserRound, Vault } from 'lucide-react'
+import { Button, Modal, Segmented, useUI } from '@/components/ui'
 import { ordersEndpoints } from '@/services/endpoints'
 import { desktop } from '@/services/desktop'
 import { connectBluetooth, connectUsb, openCashDrawer, setLocalPrinterMode, type PrinterMode } from '@/services/printing'
+import { hasTouch, keyboardOn, useKeyboardPref, type KeyboardPref } from '../hooks/use-keyboard-pref'
 import type { RegisterData } from '../hooks/use-register-data'
 
 type Props = { data: RegisterData; deviceId?: string; canLock: boolean; onShift: () => void; onLock: () => void; onClose: () => void }
@@ -12,6 +13,8 @@ type Props = { data: RegisterData; deviceId?: string; canLock: boolean; onShift:
 /** Register menu: shift and cash count, open the drawer, this device's receipt printer (and desktop app settings), display code, refresh, lock. */
 export function RegisterMenuModal({ data, deviceId, canLock, onShift, onLock, onClose }: Props) {
   const { toast } = useUI()
+  const [keyboard, setKeyboard] = useKeyboardPref()
+  const restaurantKeyboard = data.boot?.settings.posLayout?.keyboard as string | undefined
   const choosePrinter = async (m: PrinterMode) => {
     try {
       if (m === 'bluetooth') await connectBluetooth()
@@ -46,6 +49,10 @@ export function RegisterMenuModal({ data, deviceId, canLock, onShift, onLock, on
             <Button key={m} variant={data.printerMode === m ? 'primary' : 'secondary'} onClick={() => void choosePrinter(m)} icon={m === 'bluetooth' ? <Bluetooth className="size-4" /> : m === 'desktop' ? <Monitor className="size-4" /> : <Printer className="size-4" />}>{modeLabel(m)}</Button>
           ))}
         </div>
+        <div className="mt-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted"><Keyboard className="size-3.5" />On-screen keyboard on this device</div>
+        <Segmented value={keyboard} onChange={(v: KeyboardPref) => setKeyboard(v)} className="w-full"
+          options={[{ value: 'default', label: `Default (${keyboardOn('default', restaurantKeyboard) ? 'on' : 'off'})` }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} />
+        <p className="text-xs text-muted">For touch screens with no keyboard plugged in. Default follows Settings → POS in the Restaurant portal{restaurantKeyboard === 'touch' ? ` (on for touch screens; this one ${hasTouch() ? 'is' : 'is not'} touch)` : ''}.</p>
         {app && <Button variant="secondary" icon={<Settings className="size-4" />} onClick={() => { void app.openSettings(); onClose() }}>Device settings (printers, kiosk lock)</Button>}
         {deviceId && (
           <div className="mt-2 rounded-2xl bg-surface-2 p-3 text-sm">
