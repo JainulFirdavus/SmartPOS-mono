@@ -7,6 +7,7 @@ import { registerErrorHandler } from './core/http/error-handler'
 import { healthRoutes } from './core/http/health.routes'
 import { registerRateLimits } from './core/http/rate-limit'
 import { MODULES } from './modules/registry'
+import { backupRoutes } from './platform/backup'
 
 /**
  * The whole API as one Fastify app. Every module is mounted at /api/<module>, so the URLs are the same as in the
@@ -35,6 +36,8 @@ export async function buildApp() {
     }, { prefix: `/api/${m.name}` })
   }
 
+  // Backups work across every module's schema, so they are mounted next to the modules rather than as one.
+  await app.register(backupRoutes, { prefix: '/api/backup' })
   await docsRoutes(app)
   await healthRoutes(app, Object.fromEntries(MODULES.map((m) => [m.name, m.db])))
   return app

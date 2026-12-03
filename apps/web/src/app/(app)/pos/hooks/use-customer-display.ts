@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect } from 'react'
 import type { PaymentMethod } from '@rp/shared/money'
+import { desktop } from '@/services/desktop'
 import type { RegisterData } from './use-register-data'
 import type { RegisterOrder } from './use-register-order'
 
@@ -13,6 +14,9 @@ export function useCustomerDisplay(data: RegisterData, order: RegisterOrder, dev
   const { socketRef, displayRequest, me } = data
   const { bill, cart, subtotal, discountAmount, preview, settings, table, orderType } = order
   const code = deviceId?.slice(0, 8)
+
+  // In the desktop app, the customer display on the second monitor joins this POS by itself.
+  useEffect(() => { if (code) void desktop()?.setDisplayCode(code).catch(() => {}) }, [code])
 
   const push = () => {
     if (!code || !socketRef.current) return

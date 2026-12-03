@@ -4,7 +4,7 @@ import { getInvoiceForPrint, getOrderForPrint } from '../../orders/orders.api'
 import { db } from '../print.db'
 import { sendNetwork } from './network-printer'
 
-/** Every print attempt is logged (Admin → PrintSettings → Printers shows the last 100). */
+/** Every print attempt is logged (Restaurant portal → PrintSettings → Printers shows the last 100). */
 export async function logJob(mid: string, kind: string, target: string, ref: string | null, ok: boolean, error?: string) {
   await db.query('INSERT INTO print_jobs (merchant_id, kind, target, ref, ok, error) VALUES ($1,$2,$3,$4,$5,$6)', [mid, kind, target, ref, ok, error ?? null]).catch(() => {})
 }

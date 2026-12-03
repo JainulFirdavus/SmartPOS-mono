@@ -35,12 +35,14 @@ const SERVICES: Record<string, { title: string; description: string; routes: Rou
     title: 'Identity',
     description: 'Restaurants (merchants), outlets, users and roles, staff PIN sign-in, device pairing, support sessions and the audit log.',
     routes: [
-      ['POST', '/auth/login', 'public', 'Sign in with email and password (owner, manager, super admin). Returns a JWT.', { email: 'owner@mamu.test', password: '••••••••' }],
+      ['POST', '/auth/login', 'public', 'Sign in with email and password (owner, manager, super admin). Returns a JWT. For a super admin with SUPER_ADMIN_OTP=email|sms it returns { otpRequired, challengeId, channel, sentTo } instead and sends a 6-digit code.', { email: 'owner@mamu.test', password: '••••••••' }],
+      ['POST', '/auth/login/verify', 'public', 'Super admin second step: the 6-digit code (5 tries, valid SUPER_ADMIN_OTP_TTL_MINUTES). Returns the JWT.', { challengeId: '00000000-0000-0000-0000-000000000000', code: '123456' }],
+      ['POST', '/auth/login/resend', 'public', 'Send a new code for the same sign-in (after 30 s, at most 5 codes).', { challengeId: '00000000-0000-0000-0000-000000000000' }],
       ['POST', '/auth/signup', 'public', 'Self-serve sign-up: creates the restaurant, first outlet, owner and a 30-day trial.', { restaurantName: 'Kopitiam Heritage', ownerName: 'Ali', email: 'ali@example.com', password: '••••••••', phone: '+60 12-345 6789', planCode: 'premium', cycle: 'monthly' }],
       ['POST', '/auth/pin', 'device', 'Staff PIN sign-in on a paired POS / KDS. Send the device token; returns a 14-hour staff token.', { pin: '1234' }],
       ['POST', '/auth/change-password', 'user', 'Change your own password.', { currentPassword: '••••', newPassword: '••••••••' }],
       ['GET', '/me', 'any', 'Who am I: user or device, restaurant and outlets. Devices use it as a heartbeat.'],
-      ['POST', '/devices/pair', 'public', 'A screen enters the 6-digit code from Admin → Devices and becomes a paired device (POS, kiosk, KDS, ODS, display).', { code: '839602', userAgent: 'Mozilla/5.0 …' }],
+      ['POST', '/devices/pair', 'public', 'A screen enters the 6-digit code from Restaurant portal → Devices and becomes a paired device (POS, kiosk, KDS, ODS, display).', { code: '839602', userAgent: 'Mozilla/5.0 …' }],
       ['GET', '/merchant', 'admin', 'Restaurant company details.'],
       ['PUT', '/merchant', 'owner', 'Update company details.', { name: 'Nasi Kandar Mamu Heritage', phone: '+60 12-345 6789', timezone: 'Asia/Kuala_Lumpur' }],
       ['GET', '/outlets', 'staff', 'List outlets (branches).'],
@@ -162,6 +164,9 @@ const SERVICES: Record<string, { title: string; description: string; routes: Rou
       ['POST', '/orders/{id}/move', 'pos', 'Move an order to another table.', { tableId: '…' }],
       ['PATCH', '/order-items/{id}', 'pos', 'Change quantity of a line (0 voids it; stock is returned).', { qty: 0, reason: 'Customer changed mind' }],
       ['POST', '/order-items/{id}/done', 'kitchen', 'KDS: tick an item done (all done → order ready).', { done: true }],
+      ['POST', '/order-items/{id}/kds', 'kitchen', 'KDS: start cooking an item, mark it done, or reset it. Each step is timed and signed.', { action: 'start' }],
+      ['POST', '/order-items/kds-batch', 'kitchen', 'KDS "All day" panel: start or finish the same dish across several tickets at once (items already out of the kitchen are skipped).', { ids: ['…'], action: 'done' }],
+      ['POST', '/orders/{id}/kds-start', 'kitchen', 'KDS "Start all": start every waiting item of the order, optionally only one station.', { station: 'kitchen' }],
       ['GET', '/bills', 'any', 'Open bills of the outlet (?status=closed for history).'],
       ['GET', '/bills/{id}', 'any', 'Bill with orders, items and subtotal.'],
       ['POST', '/bills', 'pos', 'Seat guests at a table (open a bill).', { tableId: '…', guests: 4 }],
@@ -186,6 +191,7 @@ const SERVICES: Record<string, { title: string; description: string; routes: Rou
       ['GET', '/reports/summary', 'admin', 'Sales report (?from&to&tz&outletId).'],
       ['GET', '/reports/branches', 'admin', 'Sales by outlet.'],
       ['GET', '/reports/advanced', 'admin', 'Channels, staff, speed (Premium).'],
+      ['GET', '/reports/kitchen', 'admin', 'Kitchen times: waiting and cooking time per station and per dish, and each order’s timeline (?from&to&outletId; needs the kitchen display).'],
       ['GET', '/reports/export', 'admin', 'Download ?type=invoices|items|daily&format=xlsx|csv (Excel needs accounting_export).'],
       ['GET', '/customers', 'admin', 'Customers and loyalty (Connect add-on).'],
       ['GET', '/customers/lookup', 'pos', 'Find a customer by ?phone= at the POS.'],
@@ -204,6 +210,30 @@ const SERVICES: Record<string, { title: string; description: string; routes: Rou
       ['GET', '/mail', 'admin', 'Daily report email settings.'],
       ['PUT', '/mail', 'admin', 'Save daily report email settings.', { enabled: true, recipients: ['owner@example.com'], sendTime: '22:00' }],
       ['POST', '/mail/test', 'admin', 'Send today’s report now.'],
+    ],
+  },
+  backup: {
+    title: 'Backups',
+    description: 'Daily backups of the whole platform and of each restaurant, kept on the server and copied to Google Drive, and restoring them. File names look like `platform-2026-12-02-030000.tar.gz` and `<restaurant>-2026-12-02-030000.json.gz`.',
+    routes: [
+      ['GET', '/restaurant', 'owner', 'This restaurant’s backups (on the server and in Google Drive) and the daily schedule.'],
+      ['POST', '/restaurant/run', 'owner', 'Back up this restaurant now.'],
+      ['GET', '/restaurant/files/{name}', 'owner', 'Download a backup (.json.gz).'],
+      ['POST', '/restaurant/files/{name}/restore', 'owner', 'Replace this restaurant’s data and images with the backup (one transaction). A "before-restore" backup is made first. Billing is not touched.'],
+      ['GET', '/super', 'super', 'Daily backup settings, Google Drive status and the whole-platform backups.'],
+      ['PUT', '/super/settings', 'super', 'Daily backup on/off, time (server clock) and how many days to keep.', { enabled: true, time: '03:00', keepDays: 14 }],
+      ['POST', '/super/run', 'super', 'Back up now: "all" = platform + every restaurant (like the daily run), "platform" = platform only.', { scope: 'all' }],
+      ['GET', '/super/files/{name}', 'super', 'Download a platform backup (.tar.gz: pg_dump + images).'],
+      ['POST', '/super/files/{name}/restore', 'super', 'Restore the whole platform (pg_restore --clean, images, then migrations). A "before-restore" backup is made first.', { confirm: 'RESTORE' }],
+      ['DELETE', '/super/files/{name}', 'super', 'Delete a platform backup (here and in Google Drive).'],
+      ['GET', '/super/restaurants/{mid}', 'super', 'One restaurant’s backups.'],
+      ['POST', '/super/restaurants/{mid}/run', 'super', 'Back up one restaurant now.'],
+      ['GET', '/super/restaurants/{mid}/files/{name}', 'super', 'Download a restaurant backup.'],
+      ['POST', '/super/restaurants/{mid}/files/{name}/restore', 'super', 'Restore one restaurant (same as the owner’s restore).'],
+      ['DELETE', '/super/restaurants/{mid}/files/{name}', 'super', 'Delete a restaurant backup (here and in Google Drive).'],
+      ['POST', '/super/drive/connect', 'super', 'Start "Connect Google Drive": returns the Google sign-in URL.', { returnTo: 'http://localhost:3100/super/backups' }],
+      ['GET', '/drive/callback', 'public', 'Google redirects here after sign-in (signed state; not called directly).'],
+      ['POST', '/super/drive/disconnect', 'super', 'Disconnect Google Drive (revokes the access).'],
     ],
   },
 }
@@ -259,7 +289,8 @@ const spec = {
       '**Real-time:** socket.io at `ws://<host>:8080/socket.io` (see the manual, chapter "Real-time events").',
     ].join('\n'),
   },
-  servers: [{ url: 'http://localhost:8080', description: 'This computer' }, { url: 'http://{host}:8080', description: 'Restaurant server on the LAN', variables: { host: { default: '192.168.1.20' } } }],
+  // "This server" first, so "Try it out" in /api/docs calls the server you opened the docs on (any port or host name).
+  servers: [{ url: '/', description: 'This server' }, { url: 'http://localhost:8080', description: 'This computer' }, { url: 'http://{host}:8080', description: 'Restaurant server on the LAN', variables: { host: { default: '192.168.1.20' } } }],
   tags: [...tags, { name: 'Server', description: 'Server and module health' }],
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
@@ -273,3 +304,23 @@ fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true })
 fs.writeFileSync(path.join(ROOT, 'docs/openapi.json'), JSON.stringify(spec, null, 2))
 const count = Object.values(paths).reduce((n, m) => n + Object.keys(m).length, 0)
 console.log(`✓ docs/openapi.json written (${count} operations)`)
+
+// Routes in the server code that are not listed above (so the docs do not fall behind).
+const missing: string[] = []
+for (const svc of Object.keys(SERVICES)) {
+  // Modules live in src/modules/<name>; platform services such as backups in src/platform/<name>.
+  const dir = ['modules', 'platform'].map((d) => path.join(ROOT, 'apps/server/src', d, svc)).find((d) => fs.existsSync(d))
+  if (!dir) continue
+  for (const file of fs.readdirSync(dir, { recursive: true }) as string[]) {
+    if (!file.endsWith('.ts')) continue
+    const src: string = fs.readFileSync(path.join(dir, file), 'utf8')
+    for (const [, method, route] of src.matchAll(/\bapp\.(get|post|put|patch|delete)\(\s*['`]([^'`]+)['`]/g) as IterableIterator<RegExpMatchArray>) {
+      const full = `/api/${svc}${route.replace(/:(\w+)/g, '{$1}')}`
+      if (!paths[full]?.[method]) missing.push(`${method.toUpperCase()} ${full}  (${path.join(svc, file)})`)
+    }
+  }
+}
+if (missing.length) {
+  console.warn(`⚠ ${missing.length} route(s) in the code are not documented. Add them to scripts/openapi.ts:\n  ${missing.join('\n  ')}`)
+  if (process.argv.includes('--check')) process.exit(1)
+}

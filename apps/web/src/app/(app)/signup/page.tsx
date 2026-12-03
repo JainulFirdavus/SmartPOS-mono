@@ -23,7 +23,7 @@ function SignupForm() {
     try {
       const r = await api<{ token: string }>(identityEndpoints.signup, { body: { ...form, planCode: params.get('plan') || 'premium', cycle: params.get('cycle') || 'monthly' } })
       setToken('user', r.token)
-      router.push('/admin?welcome=1')
+      router.push('/portal?welcome=1')
     } catch (err) {
       setError((err as Error).message)
       setBusy(false)

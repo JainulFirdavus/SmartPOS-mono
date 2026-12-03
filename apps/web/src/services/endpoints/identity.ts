@@ -3,6 +3,9 @@ const q = encodeURIComponent
 
 export const identityEndpoints = {
   login: '/identity/auth/login',
+  /** Super admin second step (when SUPER_ADMIN_OTP is on): the emailed / texted code. */
+  loginVerify: '/identity/auth/login/verify',
+  loginResend: '/identity/auth/login/resend',
   signup: '/identity/auth/signup',
   pinLogin: '/identity/auth/pin',
   changePassword: '/identity/auth/change-password',

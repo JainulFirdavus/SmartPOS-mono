@@ -6,7 +6,7 @@ import type { CartLine, MenuItem } from '../cart.types'
 import { salePrice } from '../cart.utils'
 import { TILE } from '../pos.constants'
 
-type Layout = { view?: 'grid' | 'list'; tileSize?: string; showStock?: boolean; showImages?: boolean }
+type Layout = { view?: 'grid' | 'list' | 'names'; tileSize?: string; showStock?: boolean; showImages?: boolean }
 type Props = { items: MenuItem[]; cart: CartLine[]; layout: Layout; money: (n: number) => string; onAdd: (item: MenuItem) => void }
 
 /** Dishes as tiles (four sizes) or a list. Tiles show how many are in the cart, "options", stock and "Sold out". */

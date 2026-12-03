@@ -15,8 +15,8 @@ export function MobileCart({ count, label, total, open, onOpen, onClose, childre
       </button>
       {open && (
         <div className="fixed inset-0 z-30 lg:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-          <div className="animate-pop absolute inset-x-0 bottom-0 top-12 rounded-t-3xl bg-surface">{children}</div>
+          <div className="rp-scrim absolute inset-0 bg-black/50" onClick={onClose} />
+          <div className="rp-popup animate-pop absolute inset-x-0 bottom-0 top-12 rounded-t-3xl bg-surface">{children}</div>
         </div>
       )}
     </>

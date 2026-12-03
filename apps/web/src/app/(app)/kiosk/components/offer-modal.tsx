@@ -6,8 +6,8 @@ import type { Promo } from '../kiosk.types'
 /** Details of one offer, with its promo code to show at the counter. */
 export function OfferModal({ offer, onClose }: { offer: Promo; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-black/50 p-6" onClick={onClose}>
-      <div className="animate-pop w-full max-w-xl overflow-hidden rounded-[var(--k-r2)] bg-surface text-center" onClick={(e) => e.stopPropagation()}>
+    <div className="rp-scrim fixed inset-0 z-40 grid place-items-center bg-black/50 p-6" onClick={onClose}>
+      <div className="rp-popup animate-pop w-full max-w-xl overflow-hidden rounded-[var(--k-r2)] bg-surface text-center" onClick={(e) => e.stopPropagation()}>
         <div className="grid h-56 place-items-center text-white" style={{ background: offer.imageUrl ? `url(${offer.imageUrl}) center/cover` : `linear-gradient(135deg, ${offer.color || 'var(--primary)'}, #000a)` }}>{!offer.imageUrl && <span className="text-8xl">{offer.emoji}</span>}</div>
         <div className="p-8">
           <div className="font-display text-5xl font-extrabold text-primary">{offer.discountLabel}</div>

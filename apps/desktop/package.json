@@ -1,0 +1,21 @@
+{
+  "name": "@rp/desktop",
+  "productName": "Smart POS",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Smart POS desktop app for restaurant devices: POS, kiosk, kitchen and order displays with direct printing and kiosk lock.",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dist": "npm run build && electron-builder --config electron-builder.yml",
+    "dist:mac": "npm run build && electron-builder --config electron-builder.yml --mac",
+    "dist:win": "npm run build && electron-builder --config electron-builder.yml --win"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1",
+    "typescript": "^5.9.2"
+  }
+}

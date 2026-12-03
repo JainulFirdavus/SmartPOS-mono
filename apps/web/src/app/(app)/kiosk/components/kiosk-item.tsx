@@ -30,8 +30,8 @@ export function KioskItem({ item, groups, quickNotes, money, variant, showImage,
     return cur.length >= g.maxSelect ? p : { ...p, [g.id]: [...cur, id] }
   })
   return (
-    <div className={cx('fixed inset-0 z-40 flex justify-center bg-black/50', variant === 'center' ? 'items-end sm:items-center sm:p-6' : 'items-end')} onClick={onClose}>
-      <div className={cx('animate-pop flex w-full flex-col overflow-hidden bg-surface',
+    <div className={cx('rp-scrim fixed inset-0 z-40 flex justify-center bg-black/50', variant === 'center' ? 'items-end sm:items-center sm:p-6' : 'items-end')} onClick={onClose}>
+      <div className={cx('rp-popup animate-pop flex w-full flex-col overflow-hidden bg-surface',
         variant === 'full' ? 'h-full max-h-full' : variant === 'sheet' ? 'max-h-[88dvh] rounded-t-[var(--k-r2)]' : 'max-h-[92dvh] max-w-3xl rounded-t-[var(--k-r2)] sm:rounded-[var(--k-r2)]')} onClick={(e) => e.stopPropagation()}>
         <div className="relative shrink-0">
           {showImage ? (item.imageUrl ? <img src={item.imageUrl} alt="" className={cx('w-full object-cover', variant === 'full' ? 'h-[38dvh]' : 'h-64')} /> : <div className="grid h-48 place-items-center bg-surface-2 text-8xl">{item.emoji}</div>) : <div className="h-20" />}

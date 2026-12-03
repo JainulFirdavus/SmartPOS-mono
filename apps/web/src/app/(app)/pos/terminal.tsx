@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Spinner } from '@/components/ui'
 import { ThemeRoot, type Appearance } from '@/components/theme'
 import { cx } from '@/lib/format'
 import { CartPanel } from './components/cart/cart-panel'
 import { MobileCart } from './components/cart/mobile-cart'
 import { CategoryChipBar, CategoryRail } from './components/category-nav'
+import { NameGrid, sectionId } from './components/name-grid'
 import { PosHeader } from './components/pos-header'
 import { ProductGrid } from './components/product-grid'
 import { ProductSearch } from './components/product-search'
@@ -27,6 +28,9 @@ export default function Terminal({ token, mode, deviceType, deviceId, onLock }: 
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
   const { boot, menu } = data
+  const scroller = useRef<HTMLDivElement>(null)
+  const jumping = useRef(0)
+  const names = o.settings?.posLayout?.view === 'names'
 
   const items = useMemo(() => {
     const all = (menu?.categories ?? []).flatMap((c) => c.items)
@@ -36,34 +40,66 @@ export default function Terminal({ token, mode, deviceType, deviceId, onLock }: 
     return menu?.categories.find((c) => c.id === cat)?.items ?? []
   }, [menu, cat, q])
 
+  /** Name grid: every category, in portal order; a search keeps only the matching dishes in each. */
+  const sections = useMemo(() => {
+    const query = q.trim().toLowerCase()
+    const cats = menu?.categories ?? []
+    if (!query) return cats
+    return cats.map((c) => ({ ...c, items: c.items.filter((i) => i.name.toLowerCase().includes(query) || i.sku?.toLowerCase() === query) }))
+  }, [menu, q])
+
   if (!boot || !menu || !o.settings) return <ThemeRoot theme="pos"><Spinner className="min-h-dvh" label="Opening the register…" /></ThemeRoot>
 
   const settings = o.settings
   const posLook = (settings.appearance as { pos?: Appearance } | undefined)?.pos
+  const glass = !!(settings.appearance as { glassPopups?: boolean } | undefined)?.glassPopups
   const aurora = posLook?.style === 'aurora'
   const preset = !aurora && settings.posTheme && settings.posTheme !== 'service' ? settings.posTheme : undefined
   const layout = settings.posLayout ?? {}
   const sizes = posLayoutClasses(layout)
   const canLock = mode === 'staff'
   const lock = () => { o.reset(); onLock() }
-  const pickCategory = (id: string) => { setCat(id); setQ('') }
+  const pickCategory = (id: string) => {
+    setCat(id)
+    setQ('')
+    if (!names) return
+    // Jump to that category's block; the scroll spy waits until the jump ends.
+    jumping.current = Date.now() + 700
+    requestAnimationFrame(() => document.getElementById(sectionId(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
+  /** Name grid: light up the category whose block is at the top of the scroll. */
+  const spy = () => {
+    const box = scroller.current
+    if (!names || !box || Date.now() < jumping.current) return
+    const top = box.getBoundingClientRect().top + 8
+    let current: string | undefined
+    for (const el of box.querySelectorAll<HTMLElement>('[data-category]')) {
+      if (el.getBoundingClientRect().top <= top) current = el.dataset.category
+      else break
+    }
+    current ??= box.querySelector<HTMLElement>('[data-category]')?.dataset.category
+    if (current && current !== cat) setCat(current)
+  }
+  const selected = names && cat === 'all' ? (menu.categories[0]?.id ?? 'all') : cat
   const cartPanel = <CartPanel o={o} isWaiter={data.me?.role === 'waiter'} />
 
   return (
-    <ThemeRoot theme="pos" preset={preset} appearance={aurora ? posLook : undefined} className="flex h-dvh flex-col overflow-hidden">
+    <ThemeRoot theme="pos" preset={preset} appearance={aurora ? posLook : undefined} glass={glass} className="flex h-dvh flex-col overflow-hidden">
       <PosHeader restaurantName={menu.restaurant.name} orderType={o.orderType} typeLocked={!!o.bill} onType={o.chooseType} pendingCount={boot.pendingOrders.length} billCount={boot.bills.length}
         online={data.online} userName={data.me?.name} canLock={canLock} onLock={lock} onOpen={o.setModal} />
       {data.calls.length > 0 && <TableCalls calls={data.calls} onDismiss={data.dismissCall} />}
 
       <div className="flex min-h-0 flex-1">
-        <CategoryRail categories={menu.categories} selected={cat} searching={!!q} onSelect={pickCategory} className={cx(sizes.rail, sizes.menuPos === 'left' && 'md:flex')} />
+        <CategoryRail categories={menu.categories} selected={selected} searching={!!q && !names} noPopular={names} onSelect={pickCategory} className={cx(sizes.rail, sizes.menuPos === 'left' && 'md:flex')} />
         <main className="flex min-w-0 flex-1 flex-col">
           <ProductSearch value={q} onChange={setQ} onCustom={() => o.setModal('custom')} />
-          <CategoryChipBar categories={menu.categories} selected={cat} searching={!!q} onSelect={pickCategory} chipClass={sizes.chip} className={cx('pb-2', sizes.menuPos !== 'top' && 'md:hidden')} />
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-28 scroll-thin lg:pb-3">
-            <ProductGrid items={items} cart={o.cart} layout={layout} money={o.money} onAdd={o.addItem} />
+          <CategoryChipBar categories={menu.categories} selected={selected} searching={!!q && !names} noPopular={names} onSelect={pickCategory} chipClass={sizes.chip} className={cx('pb-2', sizes.menuPos !== 'top' && 'md:hidden')} />
+          <div ref={scroller} onScroll={names ? spy : undefined} className="relative min-h-0 flex-1 overflow-y-auto px-3 pb-28 scroll-thin lg:pb-3">
+            {names
+              ? <NameGrid categories={sections} cart={o.cart} layout={layout} money={o.money} onAdd={o.addItem} />
+              : <ProductGrid items={items} cart={o.cart} layout={layout} money={o.money} onAdd={o.addItem} />}
           </div>
-          {sizes.menuPos === 'bottom' && <CategoryChipBar categories={menu.categories} selected={cat} searching={!!q} onSelect={pickCategory} chipClass={sizes.chip} className="hidden border-t border-line bg-sidebar py-2.5 md:flex" />}
+          {sizes.menuPos === 'bottom' && <CategoryChipBar categories={menu.categories} selected={selected} searching={!!q && !names} noPopular={names} onSelect={pickCategory} chipClass={sizes.chip} className="hidden border-t border-line bg-sidebar py-2.5 md:flex" />}
         </main>
         <aside className={cx('hidden shrink-0 border-l border-line bg-surface lg:block', sizes.cart)}>{cartPanel}</aside>
       </div>

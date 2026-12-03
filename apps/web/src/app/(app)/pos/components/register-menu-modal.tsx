@@ -1,14 +1,15 @@
 'use client'
 
-import { Bluetooth, Printer, ReceiptText, RefreshCw, UserRound, Vault } from 'lucide-react'
+import { Bluetooth, Monitor, Printer, ReceiptText, RefreshCw, Settings, UserRound, Vault } from 'lucide-react'
 import { Button, Modal, useUI } from '@/components/ui'
 import { ordersEndpoints } from '@/services/endpoints'
-import { connectBluetooth, connectUsb, setLocalPrinterMode, type PrinterMode } from '@/services/printing'
+import { desktop } from '@/services/desktop'
+import { connectBluetooth, connectUsb, openCashDrawer, setLocalPrinterMode, type PrinterMode } from '@/services/printing'
 import type { RegisterData } from '../hooks/use-register-data'
 
 type Props = { data: RegisterData; deviceId?: string; canLock: boolean; onShift: () => void; onLock: () => void; onClose: () => void }
 
-/** Register menu: shift and cash count, open the drawer, this device's receipt printer, display code, refresh, lock. */
+/** Register menu: shift and cash count, open the drawer, this device's receipt printer (and desktop app settings), display code, refresh, lock. */
 export function RegisterMenuModal({ data, deviceId, canLock, onShift, onLock, onClose }: Props) {
   const { toast } = useUI()
   const choosePrinter = async (m: PrinterMode) => {
@@ -24,8 +25,16 @@ export function RegisterMenuModal({ data, deviceId, canLock, onShift, onLock, on
   }
   const noSale = async () => {
     await data.call(ordersEndpoints.openDrawer, { body: { reason: 'no_sale', note: 'Opened from POS menu' } }).catch(() => {})
-    toast('Drawer open logged')
+    try {
+      const opened = await openCashDrawer(data.printerMode, data.boot?.settings.printer.drawerPin ?? 0)
+      toast(opened ? 'Drawer opened' : 'Drawer open logged')
+    } catch (e) {
+      toast(`Drawer: ${(e as Error).message}`, 'error')
+    }
   }
+  const app = desktop()
+  const modes: PrinterMode[] = app ? ['desktop', 'browser', 'network'] : ['browser', 'network', 'bluetooth', 'usb']
+  const modeLabel = (m: PrinterMode) => (m === 'desktop' ? 'This computer' : m === 'browser' ? 'Print dialog' : m[0].toUpperCase() + m.slice(1))
   return (
     <Modal open onClose={onClose} size="sm" title="Register">
       <div className="grid gap-2">
@@ -33,10 +42,11 @@ export function RegisterMenuModal({ data, deviceId, canLock, onShift, onLock, on
         <Button variant="secondary" size="lg" icon={<ReceiptText className="size-5" />} onClick={() => void noSale()}>Open cash drawer (no sale)</Button>
         <div className="mt-2 text-xs font-bold uppercase tracking-wide text-muted">Receipt printer on this device</div>
         <div className="grid grid-cols-2 gap-2">
-          {(['browser', 'network', 'bluetooth', 'usb'] as PrinterMode[]).map((m) => (
-            <Button key={m} variant={data.printerMode === m ? 'primary' : 'secondary'} onClick={() => void choosePrinter(m)} icon={m === 'bluetooth' ? <Bluetooth className="size-4" /> : <Printer className="size-4" />}>{m === 'browser' ? 'Print dialog' : m[0].toUpperCase() + m.slice(1)}</Button>
+          {modes.map((m) => (
+            <Button key={m} variant={data.printerMode === m ? 'primary' : 'secondary'} onClick={() => void choosePrinter(m)} icon={m === 'bluetooth' ? <Bluetooth className="size-4" /> : m === 'desktop' ? <Monitor className="size-4" /> : <Printer className="size-4" />}>{modeLabel(m)}</Button>
           ))}
         </div>
+        {app && <Button variant="secondary" icon={<Settings className="size-4" />} onClick={() => { void app.openSettings(); onClose() }}>Device settings (printers, kiosk lock)</Button>}
         {deviceId && (
           <div className="mt-2 rounded-2xl bg-surface-2 p-3 text-sm">
             Customer display code: <b className="font-display text-lg tracking-widest">{deviceId.slice(0, 8)}</b>

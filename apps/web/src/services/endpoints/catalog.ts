@@ -10,6 +10,8 @@ export const catalogEndpoints = {
   reorderCategories: '/catalog/categories/reorder',
   items: '/catalog/items',
   item: (id: string) => `/catalog/items/${id}`,
+  /** Dish order inside one category: the ids in the new order. */
+  reorderItems: '/catalog/items/reorder',
   itemStock: (id: string) => `/catalog/items/${id}/stock`,
   inventory: '/catalog/inventory',
   modifierGroups: '/catalog/modifier-groups',

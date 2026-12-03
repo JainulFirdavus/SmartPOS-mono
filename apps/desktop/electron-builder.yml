@@ -1,0 +1,29 @@
+# Installers for the Smart POS desktop app:  npm run dist:mac  /  npm run dist:win   (from apps/desktop)
+appId: com.smartpos.desktop
+productName: Smart POS
+copyright: Smart POS
+directories:
+  output: dist-installers
+files:
+  - dist/**
+  - static/**
+  - package.json
+# Add build/icon.icns (macOS) and build/icon.ico (Windows) for your own app icon; the Electron icon is used until then.
+mac:
+  category: public.app-category.business
+  target:
+    - dmg
+    - zip
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Smart POS
+linux:
+  category: Office
+  target:
+    - AppImage

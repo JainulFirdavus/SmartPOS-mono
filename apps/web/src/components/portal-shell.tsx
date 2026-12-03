@@ -11,13 +11,13 @@ import { ModeSwitch } from './theme'
 export type NavItem = { href: string; label: string; icon: ComponentType<{ className?: string }>; locked?: boolean; badge?: ReactNode; exact?: boolean }
 export type NavGroup = { title?: string; items: NavItem[] }
 
-/** Sidebar layout shared by the Restaurant Admin and Super Admin portals (each brings its own theme). */
+/** Sidebar layout shared by the Restaurant portal and the Super admin console (each brings its own theme). */
 export function PortalShell({ brand, nav, user, onSignOut, banner, children, footer }: { brand: ReactNode; nav: NavGroup[]; user: { name: string; sub?: string }; onSignOut: () => void; banner?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   useEffect(() => setOpen(false), [pathname])
   const active = (item: NavItem) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`))
-  // Pick the most specific match so /admin/menu/options does not also light up /admin/menu.
+  // Pick the most specific match so /portal/menu/options does not also light up /portal/menu.
   const all = nav.flatMap((g) => g.items)
   const best = all.filter(active).sort((a, b) => b.href.length - a.href.length)[0]
 

@@ -41,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 export function IconButton({ label, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <button type="button" aria-label={label} title={label} className={cx('inline-grid size-9 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink active:scale-95 cursor-pointer', className)} {...rest}>
+    <button type="button" aria-label={label} title={label} className={cx('inline-grid size-9 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink active:scale-95 cursor-pointer disabled:pointer-events-none disabled:opacity-30', className)} {...rest}>
       {children}
     </button>
   )

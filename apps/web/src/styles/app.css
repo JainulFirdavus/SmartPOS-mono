@@ -290,6 +290,26 @@ body {
 [data-style="aurora"] .text-gradient { background: linear-gradient(115deg, var(--primary) 0%, var(--aurora-b) 55%, var(--aurora-c) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 [data-style="aurora"] h1.font-display { background: linear-gradient(115deg, var(--ink) 30%, color-mix(in srgb, var(--primary) 70%, var(--ink)) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
+/* Glass popups (Settings → Appearance → "Glass popups"). Set on <html> as data-glass="on" by <ThemeRoot glass>.
+   Popups mark their dimmed backdrop with .rp-scrim and their panel with .rp-popup; with the switch off they
+   keep their solid look. The panel tint is mixed from --bg (always opaque), so it reads in every style and mode. */
+[data-glass="on"] .rp-scrim { background-color: #0000004d; -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2); }
+[data-glass="on"] .rp-popup {
+  border: 1px solid color-mix(in srgb, #fff 45%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--bg) 78%, transparent), color-mix(in srgb, var(--bg) 62%, transparent));
+  box-shadow: inset 0 1px 0 #ffffff59, 0 30px 80px -24px #0009;
+  -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
+}
+[data-glass="on"][data-mode="dark"] .rp-popup,
+[data-glass="on"] [data-mode="dark"] .rp-popup { border-color: #ffffff1f; box-shadow: inset 0 1px 0 #ffffff1a, 0 30px 80px -24px #000; }
+/* Header and footer dividers inside a glass popup turn into soft hairlines. */
+[data-glass="on"] .rp-popup > .border-line { border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+/* Browsers without backdrop-filter: keep the panel solid so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-glass="on"] .rp-popup { background: var(--bg); }
+  [data-glass="on"] .rp-scrim { background-color: #00000080; }
+}
+
 /* Living background (fixed behind the page). */
 .rp-aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .rp-aurora i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(70px); opacity: var(--aurora-opacity, .4); mix-blend-mode: var(--aurora-blend, screen); will-change: transform; }

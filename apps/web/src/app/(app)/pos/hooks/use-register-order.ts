@@ -7,7 +7,7 @@ import { useUI } from '@/components/ui'
 import type { InvoiceView, StoreView } from '@/components/receipt'
 import { money as fmtMoney } from '@/lib/format'
 import { ordersEndpoints } from '@/services/endpoints'
-import { printReceipt } from '@/services/printing'
+import { openCashDrawer, printKitchenTicket, printReceipt } from '@/services/printing'
 import type { TableRow } from '../components/tables-modal'
 import type { CartLine, MenuItem } from '../cart.types'
 import { salePrice } from '../cart.utils'
@@ -85,6 +85,16 @@ export function useRegisterOrder(data: RegisterData, token: string) {
   }
 
   /* ---- kitchen & payment ---- */
+  /** Kitchen ticket on this computer's kitchen printer (desktop app), unless the server already prints tickets to a network printer. */
+  const printKitchen = (o: Order | undefined) => {
+    if (!o || !data.desktopKitchenPrinter || settings?.printer.kitchenMode === 'network') return
+    const ticket = {
+      number: o.number, channel: o.channel, orderType: o.type, tableName: o.tableName, customerName: o.customerName, note: o.note, createdAt: o.createdAt,
+      items: o.items.filter((i) => i.qty > 0).map((i) => ({ name: i.name, qty: i.qty, modifiers: i.modifiers.map((m) => m.name), note: i.note })),
+    }
+    void printKitchenTicket('desktop', ticket, settings?.printer.width ?? 80).catch((e) => toast(`Kitchen printer: ${(e as Error).message}`, 'error'))
+  }
+
   /** Sends the new round to the kitchen. Returns the bill the order joined. */
   const send = async (): Promise<Bill | null> => {
     if (!cart.length) return bill
@@ -96,12 +106,13 @@ export function useRegisterOrder(data: RegisterData, token: string) {
     setBusy(true)
     try {
       const r = bill
-        ? await call<{ bill: Bill }>(ordersEndpoints.billAction(bill.id, 'orders'), { body: { lines: linesPayload() } })
-        : await call<{ bill: Bill }>(ordersEndpoints.orders, { body: { type: orderType, tableId: orderType === 'dine_in' ? tableId : null, lines: linesPayload() } })
+        ? await call<{ bill: Bill; order?: Order }>(ordersEndpoints.billAction(bill.id, 'orders'), { body: { lines: linesPayload() } })
+        : await call<{ bill: Bill; order?: Order }>(ordersEndpoints.orders, { body: { type: orderType, tableId: orderType === 'dine_in' ? tableId : null, lines: linesPayload() } })
       setCart([])
       setBillId(r.bill?.id ?? null)
       setTableId(null)
       toast(`Sent to kitchen${r.bill ? ` · ${r.bill.label}` : ''}`)
+      printKitchen(r.order)
       await loadBoot()
       void data.loadTables()
       return r.bill
@@ -130,8 +141,15 @@ export function useRegisterOrder(data: RegisterData, token: string) {
     refresh()
     const kick = invoice.paymentMethod === 'cash' && s.printer.openDrawerOnCash
     if (kick) void call(ordersEndpoints.openDrawer, { body: { reason: 'sale', invoiceNumber: invoice.number, amount: Number(invoice.total) } }).catch(() => {})
-    if (s.printer.autoPrint && printerMode !== 'browser' && printerMode !== 'network') {
-      try { await printReceipt({ invoice: { ...invoice, cashierName: invoice.cashierName }, store, mode: printerMode, token, kickDrawer: kick, drawerPin: s.printer.drawerPin }) } catch (e) { toast(`Printer: ${(e as Error).message}`, 'error') }
+    try {
+      if (s.printer.autoPrint && printerMode !== 'browser' && printerMode !== 'network') {
+        await printReceipt({ invoice: { ...invoice, cashierName: invoice.cashierName }, store, mode: printerMode, token, kickDrawer: kick, drawerPin: s.printer.drawerPin })
+      } else if (kick) {
+        // No receipt printed here, but the drawer still opens for cash (Bluetooth, USB or the desktop app).
+        await openCashDrawer(printerMode, s.printer.drawerPin)
+      }
+    } catch (e) {
+      toast(`Printer: ${(e as Error).message}`, 'error')
     }
     onSaleComplete(invoice)
   }
@@ -205,8 +223,9 @@ export function useRegisterOrder(data: RegisterData, token: string) {
 
   /* ---- QR / kiosk orders waiting for staff ---- */
   const accept = (o: Order) => attempt(async () => {
-    await call(ordersEndpoints.orderAction(o.id, 'accept'), { method: 'POST' })
+    const accepted = await call<Order>(ordersEndpoints.orderAction(o.id, 'accept'), { method: 'POST' })
     toast(`#${o.number} accepted`)
+    printKitchen(accepted)
     refresh()
   })
   const reject = (o: Order) => attempt(async () => {

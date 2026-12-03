@@ -18,6 +18,7 @@
 .mbo-call{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .mbo-call button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff22;color:#fff;font-size:13px;font-weight:700;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .mbo-call button:active{transform:scale(.97)}
+.mb-hero .mbo-notice{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:14px 0 0;padding:8px 14px;border:1px solid #ffffff55;border-radius:16px;background:#ffffff22;color:#fff;font-size:13px;font-weight:700;line-height:1.35;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 
 .mbo-has-cart .mb-body{padding-bottom:96px}
 .mbo-cart-bar{position:fixed;z-index:35;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;width:min(calc(100% - 32px),520px);align-items:center;gap:12px;min-height:60px;padding:0 20px 0 10px;border:0;border-radius:20px;background:var(--mb-ink);color:#fff!important;font-size:15px;font-weight:700;box-shadow:0 18px 40px -12px #0008;transform:translateX(-50%);animation:mbo-rise .25s cubic-bezier(.2,.8,.2,1)}

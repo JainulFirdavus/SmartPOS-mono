@@ -7,7 +7,7 @@ import { Card } from './card'
 
 /* ---------------- Plan gating ---------------- */
 
-export function UpgradeNotice({ feature, message, href = '/admin/billing' }: { feature: string; message?: string; href?: string }) {
+export function UpgradeNotice({ feature, message, href = '/portal/billing' }: { feature: string; message?: string; href?: string }) {
   return (
     <Card className="flex flex-col items-center gap-3 py-12 text-center">
       <span className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary-deep"><Lock className="size-6" /></span>

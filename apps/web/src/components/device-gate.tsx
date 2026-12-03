@@ -29,7 +29,7 @@ export function DeviceGate({ types, theme, label, children }: { types: string[];
       <div className="max-w-md text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-primary-soft text-primary"><MonitorSmartphone className="size-8" /></span>
         <h1 className="mt-5 font-display text-3xl font-extrabold">Pair this screen as a {label}</h1>
-        <p className="mt-3 text-muted">In the admin portal open <b>Devices → Add device → {label}</b> and enter the code on this screen.</p>
+        <p className="mt-3 text-muted">In the restaurant portal open <b>Devices → Add device → {label}</b> and enter the code on this screen.</p>
         <div className="mt-6 flex justify-center gap-3"><Link href="/pair"><Button size="lg">Pair this device</Button></Link><Link href="/login"><Button size="lg" variant="secondary">Owner sign in</Button></Link></div>
       </div>
     </ThemeRoot>

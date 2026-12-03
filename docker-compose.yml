@@ -1,5 +1,6 @@
 # docker compose up --build   → web on :3100, API on :8080, Postgres 16 with one "smartpos" database.
-# Put real secrets in a .env file next to this one before deploying (JWT_SECRET, PUBLIC_WEB_URL, MAIL_*).
+# Put real secrets in a .env file next to this one before deploying (JWT_SECRET, PUBLIC_WEB_URL, MAIL_*,
+# SUPER_ADMIN_OTP + MAIL_* or TWILIO_* for super admin sign-in codes, GOOGLE_* for Drive backups).
 services:
   db:
     image: postgres:16
@@ -22,6 +23,25 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/smartpos
       DATA_DIR: /data
       API_URL: http://127.0.0.1:8080
+      # Super admin sign-in code (off | email | sms) and its senders. Set them in .env; off when not set.
+      SUPER_ADMIN_OTP: ${SUPER_ADMIN_OTP:-off}
+      SUPER_ADMIN_OTP_EMAIL: ${SUPER_ADMIN_OTP_EMAIL:-}
+      SUPER_ADMIN_OTP_PHONE: ${SUPER_ADMIN_OTP_PHONE:-}
+      SUPER_ADMIN_OTP_TTL_MINUTES: ${SUPER_ADMIN_OTP_TTL_MINUTES:-5}
+      SMS_PROVIDER: ${SMS_PROVIDER:-twilio}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_SECURE: ${MAIL_SECURE:-false}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-Smart POS <no-reply@example.com>}
+      # Backups: Google Drive copies (see README → Backups).
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
     volumes:
       - appdata:/data
     ports:

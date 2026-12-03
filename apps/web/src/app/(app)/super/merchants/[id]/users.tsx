@@ -89,7 +89,7 @@ function UserModal({ user, base, outlets, token, onClose, onSaved }: { user: Par
     }
   }
   return (
-    <Modal open onClose={onClose} size="lg" title={user.id ? `Edit ${user.name}` : 'New user'} subtitle="Owners and managers sign in to the admin portal with email + password. Everyone else uses a PIN on the POS or kitchen screen."
+    <Modal open onClose={onClose} size="lg" title={user.id ? `Edit ${user.name}` : 'New user'} subtitle="Owners and managers sign in to the restaurant portal with email + password. Everyone else uses a PIN on the POS or kitchen screen."
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={busy} onClick={save} disabled={!f.name.trim()}>Save</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name"><Input value={f.name} autoFocus onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>

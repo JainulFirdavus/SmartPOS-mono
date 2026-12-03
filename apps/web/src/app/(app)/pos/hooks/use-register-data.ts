@@ -5,6 +5,7 @@ import { CHANNEL_LABELS, type Channel } from '@rp/shared/features'
 import { useUI } from '@/components/ui'
 import { beep } from '@/lib/sound'
 import { api, setToken } from '@/services/api'
+import { desktop } from '@/services/desktop'
 import { catalogEndpoints, identityEndpoints, ordersEndpoints } from '@/services/endpoints'
 import { localPrinterMode, type PrinterMode } from '@/services/printing'
 import { connect, type RealtimeEvent } from '@/services/realtime'
@@ -26,6 +27,9 @@ export function useRegisterData({ token, deviceType, deviceId, onLock }: Options
   const [online, setOnline] = useState(true)
   const [calls, setCalls] = useState<TableCall[]>([])
   const [printerMode, setPrinterMode] = useState<PrinterMode>('browser')
+  /** Running in the desktop app with a kitchen printer set up on this computer. */
+  const [desktopKitchenPrinter, setDesktopKitchenPrinter] = useState(false)
+  useEffect(() => { void desktop()?.info().then((i) => setDesktopKitchenPrinter(i.kitchenPrinter !== 'none')).catch(() => {}) }, [])
   const socketRef = useRef<ReturnType<typeof connect> | null>(null)
   /** Set by the customer display hook; called when a display asks for the current cart. */
   const displayRequest = useRef<() => void>(() => {})
@@ -86,7 +90,7 @@ export function useRegisterData({ token, deviceType, deviceId, onLock }: Options
 
   return {
     boot, menu, tables, me, online, calls, dismissCall: (id: string) => setCalls((x) => x.filter((y) => y.id !== id)),
-    printerMode, setPrinterMode, socketRef, displayRequest, call, loadBoot, loadTables, refresh, reloadAll,
+    printerMode, setPrinterMode, desktopKitchenPrinter, socketRef, displayRequest, call, loadBoot, loadTables, refresh, reloadAll,
   }
 }
 

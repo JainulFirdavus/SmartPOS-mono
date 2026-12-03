@@ -56,8 +56,9 @@ export const useResolvedTheme = () => useContext(ResolvedCtx)
  * Applies a portal theme to <html> (so modals and toasts rendered into <body> match) and to the wrapper for first paint.
  * - `accent` alone overrides the primary colour (kiosk uses the restaurant's brand colour).
  * - `appearance` turns on the Aurora / Classic × light / dark × accent system (admin, super admin, Aurora POS).
+ * - `glass` gives every popup and dialog the frosted-glass look (Settings → Appearance → Glass popups).
  */
-export function ThemeRoot({ theme, preset, accent, appearance, children, className }: { theme: PortalTheme; preset?: string; accent?: string; appearance?: Appearance; children: ReactNode; className?: string }) {
+export function ThemeRoot({ theme, preset, accent, appearance, glass, children, className }: { theme: PortalTheme; preset?: string; accent?: string; appearance?: Appearance; glass?: boolean; children: ReactNode; className?: string }) {
   const systemDark = useSystemDark()
   const override = useModeOverride(theme)
   const chosen = appearance ? (override ?? appearance.mode) : null
@@ -73,18 +74,21 @@ export function ThemeRoot({ theme, preset, accent, appearance, children, classNa
     if (style) { html.dataset.style = style; html.dataset.mode = mode } else { delete html.dataset.style; delete html.dataset.mode }
     if (primary) html.style.setProperty('--primary', primary)
     else html.style.removeProperty('--primary')
+    if (glass) html.dataset.glass = 'on'
+    else delete html.dataset.glass
     return () => {
       delete html.dataset.preset
       delete html.dataset.style
       delete html.dataset.mode
+      delete html.dataset.glass
       html.style.removeProperty('--primary')
     }
-  }, [theme, preset, style, mode, primary])
+  }, [theme, preset, style, mode, primary, glass])
 
   const css = primary ? ({ '--primary': primary } as CSSProperties) : undefined
   return (
     <ResolvedCtx.Provider value={{ mode, style, chosen, portal: theme }}>
-      <div data-theme={theme} data-preset={preset} data-style={style ?? undefined} data-mode={style ? mode : undefined} style={css} className={`${className ?? 'min-h-dvh'} relative isolate`}>
+      <div data-theme={theme} data-preset={preset} data-style={style ?? undefined} data-mode={style ? mode : undefined} data-glass={glass ? 'on' : undefined} style={css} className={`${className ?? 'min-h-dvh'} relative isolate`}>
         {style === 'aurora' && <div className="rp-aurora" aria-hidden="true"><i /><i /><i /></div>}
         {children}
       </div>

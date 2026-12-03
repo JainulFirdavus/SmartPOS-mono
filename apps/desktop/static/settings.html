@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <title>Smart POS settings</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <header>
+    <span class="logo">S</span>
+    <div><h1>Smart POS</h1><p id="subtitle">Device settings</p></div>
+  </header>
+
+  <!-- Admin PIN (only when one is set) -->
+  <section id="lock" hidden>
+    <h2>Enter the admin PIN</h2>
+    <p class="muted">Settings are locked on this device.</p>
+    <form id="lock-form" class="row">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="8" />
+      <button type="submit" class="primary">Unlock</button>
+    </form>
+    <p id="lock-error" class="error"></p>
+    <div class="actions"><button type="button" id="lock-cancel">Cancel</button></div>
+  </section>
+
+  <form id="settings" hidden>
+    <section>
+      <h2>Server</h2>
+      <label>Smart POS address
+        <input id="serverUrl" type="url" required placeholder="https://pos.example.com or http://192.168.1.20:3100" />
+      </label>
+      <p class="muted">The address you open Smart POS with in a browser. Use the shop computer's LAN address if the server runs in the restaurant.</p>
+    </section>
+
+    <section>
+      <h2>This device shows</h2>
+      <div class="choices" id="screen">
+        <label><input type="radio" name="screen" value="pos" /> <b>POS</b><span>Cashier register (also mobile POS)</span></label>
+        <label><input type="radio" name="screen" value="kiosk" /> <b>Self-ordering kiosk</b><span>Guests order and pay at the counter</span></label>
+        <label><input type="radio" name="screen" value="kds" /> <b>Kitchen display</b><span>Tickets for the cooks</span></label>
+        <label><input type="radio" name="screen" value="ods" /> <b>Order display</b><span>"Preparing / Ready" pickup screen</span></label>
+        <label><input type="radio" name="screen" value="display" /> <b>Customer display</b><span>Faces the customer at the counter</span></label>
+        <label><input type="radio" name="screen" value="admin" /> <b>Restaurant portal</b><span>Back office for owners and managers</span></label>
+      </div>
+      <label class="toggle" id="customerDisplayRow"><input id="customerDisplay" type="checkbox" /> Show the customer display on the second monitor</label>
+    </section>
+
+    <section>
+      <h2>Kiosk lock &amp; start-up</h2>
+      <label class="toggle"><input id="kioskLock" type="checkbox" /> Lock the screen (full screen, cannot be closed or left)</label>
+      <label class="toggle"><input id="autoStart" type="checkbox" /> Start Smart POS when this computer starts</label>
+      <label>Admin PIN <span class="muted">(needed to open settings or quit while locked)</span>
+        <input id="newPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="Leave empty to keep the current PIN" />
+      </label>
+      <p class="muted">Open these settings any time with <kbd id="shortcut">Ctrl+Shift+,</kbd></p>
+    </section>
+
+    <section>
+      <h2>Printers on this device</h2>
+      <div class="printer" data-which="receipt">
+        <h3>Receipts &amp; cash drawer</h3>
+        <div class="row">
+          <select class="kind"><option value="none">Not set</option><option value="network">Network printer (IP)</option><option value="system">Printer installed on this computer</option></select>
+          <input class="host" placeholder="192.168.1.100" /><input class="port" type="number" value="9100" />
+          <select class="name"></select>
+        </div>
+        <div class="row small"><button type="button" class="test">Print test page</button><button type="button" class="drawer">Open cash drawer</button></div>
+      </div>
+      <div class="printer" data-which="kitchen">
+        <h3>Kitchen tickets</h3>
+        <div class="row">
+          <select class="kind"><option value="none">Not used (kitchen display or server prints them)</option><option value="network">Network printer (IP)</option><option value="system">Printer installed on this computer</option></select>
+          <input class="host" placeholder="192.168.1.101" /><input class="port" type="number" value="9100" />
+          <select class="name"></select>
+        </div>
+        <div class="row small"><button type="button" class="test">Print test page</button></div>
+      </div>
+      <p class="muted" id="win-note" hidden>On Windows, an installed printer prints receipts as a page. For kitchen tickets and the cash drawer, use a network printer, or turn on "open drawer" in the printer driver.</p>
+      <p id="print-result" class="muted"></p>
+    </section>
+
+    <p id="error" class="error"></p>
+    <div class="actions">
+      <button type="button" id="quit" class="danger-link">Quit Smart POS</button>
+      <span class="spacer"></span>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" class="primary">Save &amp; open</button>
+    </div>
+  </form>
+  <script src="settings.js"></script>
+</body>
+</html>

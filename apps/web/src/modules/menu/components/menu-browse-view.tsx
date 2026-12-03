@@ -25,8 +25,8 @@ import { OfferSheet } from './offer-sheet'
 import { PriceText } from './price'
 import { StickyBar } from './sticky-bar'
 
-/** The guest menu (MenuLister UI). With a `table`, guests can also add dishes, call a waiter and place an order. */
-export function MenuBrowseView({ menu, table }: { menu: OrderMenu; table?: TableInfo }) {
+/** The guest menu (MenuLister UI). With a `table`, guests can also add dishes, call a waiter and place an order; otherwise `notice` says how to order. */
+export function MenuBrowseView({ menu, table, notice }: { menu: OrderMenu; table?: TableInfo; notice?: string }) {
   const router = useRouter()
   const categoryPosition = menu.categoryPosition === 'BOTTOM' || menu.categoryPosition === 'SIDE' ? menu.categoryPosition : 'TOP'
   const categoryImages = menu.categoryImages !== false
@@ -87,7 +87,7 @@ export function MenuBrowseView({ menu, table }: { menu: OrderMenu; table?: Table
     <main className={mainClass} style={mainStyle}>
       {menuTheme === 'AURORA' && <div className="mb-aurora" aria-hidden="true"><i /><i /><i /></div>}
       {menuTheme === 'GRAPHIC' && <div className="mb-graphic" aria-hidden="true"><i /><i /><i /></div>}
-      <MenuHero menu={menu} table={table} image={heroImage} offerCount={promotions.length} heroRef={scroll.heroRef} onShowOffers={offers.open} onCall={(r) => void callWaiter(r)} />
+      <MenuHero menu={menu} table={table} notice={notice} image={heroImage} offerCount={promotions.length} heroRef={scroll.heroRef} onShowOffers={offers.open} onCall={(r) => void callWaiter(r)} />
       <StickyBar menu={menu} compact={scroll.compactHeader} search={search} onSearch={setSearch} stickyRef={scroll.stickyRef} chips={categoryPosition === 'TOP' ? chips('rail') : undefined} />
 
       <div className="mb-body">

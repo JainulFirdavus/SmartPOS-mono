@@ -77,7 +77,7 @@ export default function Home() {
           <div className="max-w-2xl">
             <div className="text-xs font-bold uppercase tracking-[.16em] text-orange-400">Use the hardware you have</div>
             <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Any tablet, phone or PC becomes a station</h2>
-            <p className="mt-3 text-stone-400">Open the web app, enter the 6-digit pairing code from your admin portal, and the screen becomes a POS, kiosk, kitchen display or customer display.</p>
+            <p className="mt-3 text-stone-400">Open the web app, enter the 6-digit pairing code from your restaurant portal, and the screen becomes a POS, kiosk, kitchen display or customer display.</p>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[{ icon: Store, t: 'POS terminal', d: 'Windows, Mac, Android or iPad in a browser' }, { icon: MonitorSmartphone, t: 'Kiosk & displays', d: 'Full-screen kiosk, KDS and pickup screens' }, { icon: Smartphone, t: 'Mobile POS', d: 'Android phone + Bluetooth thermal printer' }, { icon: Printer, t: 'Printers & drawer', d: '58/80 mm ESC/POS: network, USB or Bluetooth' }].map((d) => (

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Smart POS restaurant SaaS as a modular monolith: one API server (apps/server) and one web app (apps/web) on one Postgres database.",
+  "description": "Smart POS restaurant SaaS as a modular monolith: one API server (apps/server), one web app (apps/web) and a desktop app for restaurant devices (apps/desktop), on one Postgres database.",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -20,12 +20,14 @@
     "build:web": "npm run build -w @rp/web",
     "start": "concurrently -k -n api,web \"npm start -w @rp/server\" \"npm start -w @rp/web\"",
     "start:server": "npm start -w @rp/server",
-    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @rp/server && npm run typecheck -w @rp/web",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @rp/server && npm run typecheck -w @rp/web && npm run typecheck -w @rp/desktop",
     "test": "node --import tsx --test packages/shared/test/*.test.ts",
     "test:e2e": "tsx scripts/e2e.ts",
     "test:socket": "tsx scripts/socket-test.ts",
     "docs:api": "tsx scripts/openapi.ts",
-    "db:import-legacy": "tsx scripts/import-legacy.ts"
+    "db:import-legacy": "tsx scripts/import-legacy.ts",
+    "dev:desktop": "npm start -w @rp/desktop",
+    "dist:desktop": "npm run dist -w @rp/desktop"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",

@@ -5,6 +5,7 @@ import { prepareDatabase } from './database'
 import { startBillingJobs } from './modules/billing'
 import { startPrintJobs } from './modules/print'
 import { startRealtime } from './modules/realtime'
+import { startBackupScheduler } from './platform/backup'
 
 /** Starts the whole server: database, API, live updates and background jobs, all in one process. */
 async function main() {
@@ -12,7 +13,7 @@ async function main() {
   const app = await buildApp()
   const realtime = startRealtime(app.server)
   await app.listen({ port: env.apiPort, host: env.apiHost })
-  const stopJobs = [startBillingJobs(), startPrintJobs()]
+  const stopJobs = [startBillingJobs(), startPrintJobs(), startBackupScheduler()]
   console.log(`✓ Smart POS server on http://${env.apiHost}:${env.apiPort}  (API /api/*, live updates /socket.io, docs /api/docs)`)
 
   let stopping = false

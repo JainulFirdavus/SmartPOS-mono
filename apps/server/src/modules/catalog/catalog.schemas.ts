@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-/** Menu look and kiosk welcome screen (Admin → Menu → Design). */
+/** Menu look and kiosk welcome screen (Restaurant portal → Menu → Design). */
 export const appearance = z.object({
   name: z.string().trim().min(2).max(80),
   description: z.string().max(500).nullable(),

@@ -11,11 +11,11 @@ export const useSuper = () => useContext(SuperCtx)!
 
 export const subTone = (s?: string) => (s === 'active' ? 'success' : s === 'trial' ? 'warning' : 'danger') as 'success' | 'warning' | 'danger'
 
-/** Super admin "log in as": a 2-hour support session for the restaurant's admin portal. */
+/** Super admin "log in as": a 2-hour support session for the restaurant portal. */
 export async function impersonate(token: string, id: string, router: ReturnType<typeof useRouter>) {
   const r = await api<{ token: string }>(superIdentityEndpoints.impersonate(id), { method: 'POST', token })
   setToken('support', r.token)
-  router.push('/admin')
+  router.push('/portal')
 }
 
 /* ---- Super admin portal look (saved in this browser; Settings → Appearance) ---- */

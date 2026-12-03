@@ -3,7 +3,7 @@
 import { type Channel, type Entitlements } from '@rp/shared/features'
 import type { MenuItem, ModGroup, Settings } from './cart.types'
 
-export type Category = { id: string; name: string; emoji: string; items: MenuItem[] }
+export type Category = { id: string; name: string; emoji: string; color?: string; items: MenuItem[] }
 
 export type Menu = { restaurant: { name: string; logoUrl: string | null; accentColor: string }; categories: Category[]; modifierGroups: ModGroup[] }
 

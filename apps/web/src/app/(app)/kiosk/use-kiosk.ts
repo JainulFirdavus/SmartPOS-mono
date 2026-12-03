@@ -7,7 +7,7 @@ import { round2 } from '@rp/shared/money'
 import { money as fmt } from '@/lib/format'
 import { api } from '@/services/api'
 import { catalogEndpoints, ordersEndpoints } from '@/services/endpoints'
-import { localPrinterMode, sendBytes } from '@/services/printing'
+import { localPrinterMode, sendBytes, sendsBytes } from '@/services/printing'
 import { useRealtime } from '@/services/realtime'
 import { DEFAULT_QUICK_NOTES, IDLE_MS } from './kiosk.constants'
 import type { KioskDish, Line, Menu, PlacedOrder, Promo, Step } from './kiosk.types'
@@ -36,7 +36,7 @@ export function useKiosk(token: string) {
   const [slide, setSlide] = useState(0)
   const [offer, setOffer] = useState<Promo | null>(null)
   const idle = useRef<number | null>(null)
-  // Admin → Settings → Kiosk screen shows this page in a preview frame (?preview) and sends unsaved changes.
+  // Restaurant portal → Settings → Kiosk screen shows this page in a preview frame (?preview) and sends unsaved changes.
   const [preview, setPreview] = useState(false)
   const [draft, setDraft] = useState<Partial<KioskLayout> | null>(null)
   const layout = kioskLayout(draft ?? settings?.kioskLayout)
@@ -146,9 +146,9 @@ export function useKiosk(token: string) {
       const r = await api<{ number: string; status: string; total: number; trackingToken: string }>(ordersEndpoints.kiosk, { body: { type, customerName: name.trim() || undefined, note: orderNote.trim() || undefined, lines: lines.map((l) => ({ itemId: l.itemId, qty: l.qty, modifierIds: l.modifierIds, note: l.note.trim() || undefined })) }, token })
       setDone({ number: r.number, status: r.status, total })
       setStep('done')
-      // Print the queue slip on a Bluetooth/USB printer if this kiosk has one.
+      // Print the queue slip on a Bluetooth / USB printer or the desktop app's printer, if this kiosk has one.
       const mode = localPrinterMode('browser')
-      if ((mode === 'bluetooth' || mode === 'usb') && settings) {
+      if (sendsBytes(mode) && settings) {
         const slip = kitchenTicketBytes({ number: r.number, channel: 'KIOSK', orderType: type, createdAt: new Date(), customerName: name || null, note: orderNote.trim() || null, items: lines.map((l) => ({ name: l.name, qty: l.qty, modifiers: l.modifierNames, note: l.note.trim() || null })) }, settings.printer.width)
         void sendBytes(mode, slip).catch(() => {})
       }

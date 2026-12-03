@@ -20,7 +20,7 @@ export default function SuperSettings() {
 
   return (
     <>
-      <PageHeader title="Settings" subtitle="Your super admin console. Restaurant settings live in each restaurant’s admin portal (Restaurants → Log in as → Settings)." />
+      <PageHeader title="Settings" subtitle="Your super admin console. Restaurant settings live in each restaurant’s portal (Restaurants → Log in as → Settings)." />
       <div className="grid gap-6">
         <Card>
           <CardHeader title="Appearance" subtitle="Saved in this browser. Changes apply as you pick them." icon={<Palette className="size-5" />} action={<Button variant="secondary" size="sm" onClick={() => { setLook(DEFAULT_APPEARANCE.super); saveSuperAppearance(DEFAULT_APPEARANCE.super) }}>Reset</Button>} />

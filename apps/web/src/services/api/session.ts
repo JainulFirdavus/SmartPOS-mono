@@ -4,7 +4,7 @@
  * Browser API client. Every call goes to /api/<service>/... on this site (Next forwards it to the API server).
  *
  * Sessions kept in this browser:
- *   user   - owner / manager / super admin signed in with email + password (admin portals)
+ *   user   - owner / manager / super admin signed in with email + password (restaurant and super admin portals)
  *   device - a paired POS, kiosk, KDS or display screen (long-lived)
  *   staff  - a staff member signed in with a PIN on a paired device (short-lived)
  *   support- a super admin's "log in as" token for a restaurant (kept apart from their own session)

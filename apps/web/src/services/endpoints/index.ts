@@ -7,6 +7,7 @@ export * from './billing'
 export * from './catalog'
 export * from './orders'
 export * from './print'
+export * from './backup'
 
 /** Server health (super admin → System health). */
 export const healthEndpoint = '/health'

@@ -33,7 +33,7 @@ export function Kiosk({ token }: { token: string }) {
   } as CSSProperties
 
   return (
-    <ThemeRoot theme="kiosk" appearance={{ style: layout.theme.style, mode: layout.theme.mode, accent: layout.theme.accent || r.accentColor }} className="no-select h-dvh overflow-hidden">
+    <ThemeRoot theme="kiosk" appearance={{ style: layout.theme.style, mode: layout.theme.mode, accent: layout.theme.accent || r.accentColor }} glass={!!settings.appearance?.glassPopups} className="no-select h-dvh overflow-hidden">
       <div className={cx(kioskFontVars, 'h-full')} style={style}>
         {k.step === 'attract' && <AttractScreen restaurant={r} layout={layout} promos={k.promos} slide={k.slide} dineIn={!!settings.kioskDineIn} onStart={k.start} />}
         {k.step === 'menu' && <MenuScreen k={k} menu={menu} />}

@@ -10,7 +10,7 @@ import { identityEndpoints } from '@/services/endpoints'
 
 const PATHS: Record<string, string> = { POS: '/pos', MOBILE_POS: '/pos', KIOSK: '/kiosk', KDS: '/kds', ODS: '/ods', DISPLAY: '/pos/display' }
 
-/** A screen becomes a POS / kiosk / KDS / display by entering the 6-digit code from Admin → Devices. */
+/** A screen becomes a POS / kiosk / KDS / display by entering the 6-digit code from Restaurant portal → Devices. */
 export default function PairPage() {
   const router = useRouter()
   const [digits, setDigits] = useState(['', '', '', '', '', ''])
@@ -55,7 +55,7 @@ export default function PairPage() {
   }
 
   return (
-    <AuthShell title="Pair this device" subtitle="In the admin portal open Devices → Add device, then type the 6-digit code shown there.">
+    <AuthShell title="Pair this device" subtitle="In the restaurant portal open Devices → Add device, then type the 6-digit code shown there.">
       {current && (
         <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2 p-4">
           <div className="flex items-center gap-3"><MonitorSmartphone className="size-6 text-primary" /><div><div className="text-sm font-bold">Paired as {current.name}</div><div className="text-xs text-muted">{current.dtype}</div></div></div>

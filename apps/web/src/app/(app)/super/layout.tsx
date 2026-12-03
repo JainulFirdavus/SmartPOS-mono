@@ -48,7 +48,7 @@ export default function SuperLayout({ children }: { children: ReactNode }) {
     const t = getToken('user')
     const c = claimsOf(t)
     if (!t || !c) return router.replace('/login')
-    if (c.role !== 'super_admin') return router.replace('/admin')
+    if (c.role !== 'super_admin') return router.replace('/portal')
     setSession({ token: t, name: c.name })
     const onUnauth = () => { setToken('user', null); router.replace('/login') }
     window.addEventListener('rp:unauthorized', onUnauth)

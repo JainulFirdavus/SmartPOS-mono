@@ -1,5 +1,7 @@
 'use client'
 
+import { desktop, desktopError } from '@/services/desktop'
+
 /** Bluetooth (Web Bluetooth) and USB (WebUSB) ESC/POS printers: connect once, then send raw bytes. */
 
 type BTChar = { writeValueWithoutResponse?: (d: BufferSource) => Promise<void>; writeValue: (d: BufferSource) => Promise<void> }
@@ -64,9 +66,18 @@ async function writeUsb(bytes: Uint8Array) {
   await usbDevice.transferOut(usbEndpoint, bytes)
 }
 
-export type PrinterMode = 'browser' | 'network' | 'bluetooth' | 'usb'
+/** desktop: the Smart POS desktop app prints to the printers set up on this computer (see services/desktop.ts). */
+export type PrinterMode = 'browser' | 'network' | 'bluetooth' | 'usb' | 'desktop'
 
-export async function sendBytes(mode: PrinterMode, bytes: Uint8Array) {
+/** Modes that take ESC/POS bytes from this screen. */
+export const sendsBytes = (mode: PrinterMode) => mode === 'bluetooth' || mode === 'usb' || mode === 'desktop'
+
+export async function sendBytes(mode: PrinterMode, bytes: Uint8Array, target: 'receipt' | 'kitchen' = 'receipt') {
+  if (mode === 'desktop') {
+    const app = desktop()
+    if (!app) throw new Error('Open this screen in the Smart POS desktop app to use its printers')
+    return app.print(target, bytes).catch((e) => { throw desktopError(e) })
+  }
   if (mode === 'bluetooth') return writeBluetooth(bytes)
   if (mode === 'usb') return writeUsb(bytes)
   throw new Error('This printer mode does not take raw bytes')

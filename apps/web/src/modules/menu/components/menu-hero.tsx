@@ -7,6 +7,8 @@ import { BellIcon } from './icons'
 type Props = {
   menu: OrderMenu
   table?: TableInfo
+  /** Shown when this page cannot take orders (e.g. "scan the QR code on your table"). */
+  notice?: string
   image: string | null
   offerCount: number
   heroRef: RefObject<HTMLElement | null>
@@ -15,7 +17,7 @@ type Props = {
 }
 
 /** Top of the menu: cover photo, logo, name, table pill, offers pill, and "Call waiter" / "Ask for bill" at a table. */
-export function MenuHero({ menu, table, image, offerCount, heroRef, onShowOffers, onCall }: Props) {
+export function MenuHero({ menu, table, notice, image, offerCount, heroRef, onShowOffers, onCall }: Props) {
   return (
     <header className={`mb-hero ${image ? 'has-image' : ''}`} ref={heroRef}>
       {image && <img className="mb-hero-image" src={image} alt="" fetchPriority="high" />}
@@ -37,6 +39,7 @@ export function MenuHero({ menu, table, image, offerCount, heroRef, onShowOffers
             <button type="button" onClick={() => onCall('bill')}>🧾 Ask for bill</button>
           </div>
         )}
+        {notice && <p className="mbo-notice" role="note"><span aria-hidden="true">🍽</span>{notice}</p>}
       </div>
     </header>
   )

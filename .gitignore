@@ -6,3 +6,4 @@ data/
 dist
 *.tsbuildinfo
 .DS_Store
+dist-installers

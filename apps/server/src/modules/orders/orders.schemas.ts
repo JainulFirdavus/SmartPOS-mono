@@ -37,7 +37,7 @@ export const kdsSchema = z.object({
   odsView: viewSchema.default({ layout: 'grid', grid: 'standard' }),
 })
 
-/** Admin → Settings: everything a restaurant can change (each key optional). */
+/** Restaurant portal → Settings: everything a restaurant can change (each key optional). */
 export const settingsBody = z.object({
   storeName: z.string().trim().min(1).max(80), address: z.string().max(300), phone: z.string().max(30), currency: z.string().length(3).toUpperCase(), timezone: z.string().max(60),
   taxRate: z.number().min(0).max(100), taxLabel: z.string().trim().min(1).max(20), taxNumber: z.string().max(40), serviceChargeRate: z.number().min(0).max(100), cashRounding: z.boolean(),
@@ -63,8 +63,19 @@ export const settingsBody = z.object({
     menuOffers: z.boolean(),
   }).partial(), // missing keys fall back to KIOSK_LAYOUT_DEFAULTS when read
   posTheme: z.enum(['service', 'midnight', 'forest', 'ember', 'pearl', 'sky', 'sunrise']),
-  posLayout: z.object({ view: z.enum(['grid', 'list']), tileSize: z.enum(['sm', 'md', 'lg', 'xl']), showStock: z.boolean(), showImages: z.boolean(), menuPosition: z.enum(['left', 'top', 'bottom']).default('left'), menuSize: z.enum(['sm', 'md', 'lg']).default('md'), cartWidth: z.enum(['sm', 'md', 'lg']).default('md') }),
-  appearance: z.object({ admin: appearanceSchema, pos: appearanceSchema }),
+  posLayout: z.object({
+    // grid = tiles with photo and price; list = rows; names = "Name grid": name-only tiles, every category in one scroll.
+    view: z.enum(['grid', 'list', 'names']), tileSize: z.enum(['sm', 'md', 'lg', 'xl']), showStock: z.boolean(), showImages: z.boolean(),
+    menuPosition: z.enum(['left', 'top', 'bottom']).default('left'), menuSize: z.enum(['sm', 'md', 'lg']).default('md'), cartWidth: z.enum(['sm', 'md', 'lg']).default('md'),
+    /* Name grid options */
+    namesColumns: z.number().int().min(0).max(12).optional(), // 0 = fit as many as the screen allows
+    namesShowPrice: z.boolean().optional(),
+    namesColor: z.enum(['none', 'category']).optional(), // tint tiles with their category's colour
+    namesHeaders: z.boolean().optional(), // category title above each group
+    namesFont: z.enum(['normal', 'bold']).optional(),
+  }),
+  // glassPopups: frosted-glass popups and dialogs on the portal, POS and kiosk (off unless the restaurant turns it on).
+  appearance: z.object({ admin: appearanceSchema, pos: appearanceSchema, glassPopups: z.boolean().optional() }),
   kds: kdsSchema,
   printer: z.object({ mode: z.enum(['browser', 'network', 'bluetooth', 'usb']), width: z.union([z.literal(58), z.literal(80)]), autoPrint: z.boolean(), openDrawerOnCash: z.boolean(), drawerPin: z.union([z.literal(0), z.literal(1)]), host: z.string().max(255), port: z.number().int().min(1).max(65535), kitchenMode: z.enum(['none', 'network', 'browser']), kitchenHost: z.string().max(255), kitchenPort: z.number().int().min(1).max(65535) }),
   loyalty: z.object({ enabled: z.boolean(), pointsPerCurrency: z.number().min(0).max(100), redeemValue: z.number().min(0).max(100) }),

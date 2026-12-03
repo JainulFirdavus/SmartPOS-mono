@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>Smart POS — reconnecting</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { display: grid; place-items: center; background: #0f1115; color: #f5f5f4; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+    .dot { width: 72px; height: 72px; margin: 0 auto 24px; border-radius: 24px; background: #f97316; display: grid; place-items: center; font-size: 34px; font-weight: 800; animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(.9); opacity: .6; } }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { margin: 4px 0; color: #a8a29e; }
+    code { color: #fdba74; }
+    button { margin-top: 24px; height: 48px; padding: 0 28px; border: 0; border-radius: 14px; background: #f97316; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="dot">S</div>
+    <h1>Reconnecting to Smart POS…</h1>
+    <p>Cannot reach <code id="url"></code></p>
+    <p id="error"></p>
+    <p>Trying again in <b id="count">10</b> s. Check the network cable or Wi-Fi.</p>
+    <button id="retry" type="button">Try now</button>
+  </div>
+  <script src="offline.js"></script>
+</body>
+</html>
