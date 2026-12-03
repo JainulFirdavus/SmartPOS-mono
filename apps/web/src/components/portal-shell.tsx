@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
-import { Lock, LogOut, Menu as MenuIcon, X } from 'lucide-react'
+import { ExternalLink, Lock, LogOut, Menu as MenuIcon, X } from 'lucide-react'
 import { cx } from '@/lib/format'
 import { ModeSwitch } from './theme'
 
-export type NavItem = { href: string; label: string; icon: ComponentType<{ className?: string }>; locked?: boolean; badge?: ReactNode; exact?: boolean }
+/** newTab: opens in its own tab (the selling and kitchen screens), so the portal stays open. */
+export type NavItem = { href: string; label: string; icon: ComponentType<{ className?: string }>; locked?: boolean; badge?: ReactNode; exact?: boolean; newTab?: boolean }
 export type NavGroup = { title?: string; items: NavItem[] }
 
 /** Sidebar layout shared by the Restaurant portal and the Super admin console (each brings its own theme). */
@@ -30,14 +31,19 @@ export function PortalShell({ brand, nav, user, onSignOut, banner, children, foo
             {g.title && <div className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[.14em] text-faint">{g.title}</div>}
             {g.items.map((item) => {
               const on = item === best
-              return (
-                <Link key={item.href} href={item.href} className={cx('group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', on ? 'bg-primary-soft text-primary-deep' : 'hover:bg-surface-2 hover:text-ink')}>
+              const cls = cx('group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', on ? 'bg-primary-soft text-primary-deep' : 'hover:bg-surface-2 hover:text-ink')
+              const inner = (
+                <>
                   <item.icon className={cx('size-[18px] shrink-0', on ? 'text-primary' : 'text-faint group-hover:text-ink')} />
                   <span className="flex-1 truncate">{item.label}</span>
                   {item.locked && <Lock className="size-3.5 text-faint" />}
+                  {item.newTab && !item.locked && <ExternalLink className="size-3.5 text-faint opacity-0 transition group-hover:opacity-100" />}
                   {item.badge}
-                </Link>
+                </>
               )
+              return item.newTab
+                ? <a key={item.href} href={item.href} target="_blank" rel="noreferrer" className={cls}>{inner}</a>
+                : <Link key={item.href} href={item.href} className={cls}>{inner}</Link>
             })}
           </div>
         ))}

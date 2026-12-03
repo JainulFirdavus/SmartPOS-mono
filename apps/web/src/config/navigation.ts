@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import {
-  Activity, BarChart3, BookOpen, Boxes, Building2, ClipboardList, CreditCard, DatabaseBackup, FileText, Gauge, Gift, Heart, LayoutDashboard, Layers,
-  MonitorSmartphone, Palette, QrCode, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Store, UserCog, Users, UtensilsCrossed, Vault,
+  Activity, BarChart3, BookOpen, Boxes, Building2, ChefHat, ClipboardList, CreditCard, DatabaseBackup, FileText, Gauge, Gift, Heart, LayoutDashboard, Layers,
+  Monitor, MonitorSmartphone, ShoppingBag, TabletSmartphone, Tv, Palette, QrCode, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Store, UserCog, Users, UtensilsCrossed, Vault,
 } from 'lucide-react'
 import type { NavGroup } from '@/components/portal-shell'
 import type { FeatureKey } from '@rp/shared/features'
@@ -10,6 +10,14 @@ import type { FeatureKey } from '@rp/shared/features'
 export function adminNav(opts: { has: (feature: FeatureKey) => boolean; planBadge: ReactNode; owner: boolean }): NavGroup[] {
   return [
     { items: [{ href: '/portal', label: 'Dashboard', icon: LayoutDashboard, exact: true }, { href: '/portal/orders', label: 'Live orders', icon: ClipboardList }] },
+    // The selling and kitchen screens, opened in a new tab with this sign-in (no pairing needed to try or run them here).
+    { title: 'Open a screen', items: [
+      { href: '/pos', label: 'POS', icon: ShoppingBag, newTab: true, locked: !opts.has('pos') },
+      { href: '/kds', label: 'Kitchen display', icon: ChefHat, newTab: true, locked: !opts.has('kds') },
+      { href: '/ods', label: 'Order display', icon: Tv, newTab: true, locked: !opts.has('order_display') },
+      { href: '/kiosk', label: 'Kiosk', icon: TabletSmartphone, newTab: true, locked: !opts.has('kiosk') },
+      { href: '/pos/display', label: 'Customer display', icon: Monitor, newTab: true, locked: !opts.has('customer_display') },
+    ] },
     { title: 'Menu', items: [
       { href: '/portal/menu', label: 'Menu & dishes', icon: UtensilsCrossed, exact: true },
       { href: '/portal/menu/options', label: 'Options & add-ons', icon: SlidersHorizontal },
