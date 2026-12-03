@@ -11,6 +11,13 @@ export const ordersEndpoints = {
   table: (id: string) => `/orders/tables/${id}`,
   bulkTables: '/orders/tables/bulk',
   newTableQr: (id: string) => `/orders/tables/${id}/new-qr`,
+  /** Floor plan: save the place, size and shape of many tables. */
+  tablesLayout: '/orders/tables/layout',
+
+  /** RFID tab cards (register in the portal; tap on the POS). */
+  cards: '/orders/cards',
+  card: (id: string) => `/orders/cards/${id}`,
+  cardTap: '/orders/cards/tap',
 
   orders: '/orders/orders',
   todaysOrders: '/orders/orders?scope=today',

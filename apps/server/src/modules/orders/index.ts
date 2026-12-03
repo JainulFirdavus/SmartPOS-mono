@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { billActionRoutes } from './routes/bill-actions.routes'
 import { billRoutes } from './routes/bills.routes'
+import { cardRoutes } from './routes/cards.routes'
 import { cashRoutes } from './routes/cash.routes'
 import { customerRoutes } from './routes/customers.routes'
 import { guestRoutes } from './routes/guest.routes'
@@ -19,6 +20,7 @@ export { MIGRATIONS as ordersMigrations, db as ordersDb } from './orders.db'
 export default async function ordersModule(app: FastifyInstance) {
   await settingsRoutes(app)
   await tableRoutes(app)
+  await cardRoutes(app)
   await guestRoutes(app)
   await posRoutes(app)
   await orderRoutes(app)

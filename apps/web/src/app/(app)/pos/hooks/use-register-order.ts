@@ -14,6 +14,10 @@ import { salePrice } from '../cart.utils'
 import type { Bill, Order, OrderItem, OrderType, PosModal } from '../pos.types'
 import type { RegisterData } from './use-register-data'
 
+/** A registered RFID tab card (Restaurant portal → Tables → RFID cards). */
+export type TabCard = { id: string; label: string; color: string }
+type CardTap = { kind: 'table'; table: { id: string } } | { kind: 'card'; card: TabCard; billId: string | null }
+
 export type Payment = { method: PaymentMethod; paid: number; customerPhone?: string; customerName?: string }
 
 /**
@@ -28,6 +32,8 @@ export function useRegisterOrder(data: RegisterData, token: string) {
   const [orderType, setOrderType] = useState<OrderType>('dine_in')
   const [billId, setBillId] = useState<string | null>(null)
   const [tableId, setTableId] = useState<string | null>(null)
+  /** RFID tab card tapped for a new order (no bill yet): the first send opens the card's bill. */
+  const [card, setCard] = useState<TabCard | null>(null)
   const [discount, setDiscount] = useState<{ type: 'percent' | 'amount'; value: number }>({ type: 'percent', value: 0 })
   const [modal, setModal] = useState<PosModal>(null)
   const [modItem, setModItem] = useState<MenuItem | null>(null)
@@ -49,7 +55,7 @@ export function useRegisterOrder(data: RegisterData, token: string) {
   const discountAmount = round2(Math.min(subtotal, discount.type === 'percent' ? (subtotal * discount.value) / 100 : discount.value))
   const preview = useMemo(() => settings ? priceBill(subtotal, { discount: discountAmount, paymentMethod: 'card' }, { taxRate: Number(settings.taxRate), taxLabel: settings.taxLabel, serviceChargeRate: Number(settings.serviceChargeRate), cashRounding: settings.cashRounding }) : null, [settings, subtotal, discountAmount])
   const itemCount = cart.reduce((s, l) => s + l.qty, 0) + (bill?.itemCount ?? 0)
-  const contextLabel = bill ? bill.label : tableId ? `Table ${tables.find((t) => t.id === tableId)?.name}` : orderType === 'takeaway' ? 'Takeaway' : orderType === 'delivery' ? 'Delivery' : 'No table'
+  const contextLabel = bill ? bill.label : card ? card.label : tableId ? `Table ${tables.find((t) => t.id === tableId)?.name}` : orderType === 'takeaway' ? 'Takeaway' : orderType === 'delivery' ? 'Delivery' : 'No table'
   const crm = !!boot?.entitlements && hasFeature(boot.entitlements, 'crm')
 
   /* ---- cart ---- */
@@ -69,6 +75,7 @@ export function useRegisterOrder(data: RegisterData, token: string) {
     setCart([])
     setBillId(null)
     setTableId(null)
+    setCard(null)
     setDiscount({ type: 'percent', value: 0 })
     setOrderType(settings?.defaultOrderType ?? 'dine_in')
     setCartOpen(false)
@@ -98,19 +105,20 @@ export function useRegisterOrder(data: RegisterData, token: string) {
   /** Sends the new round to the kitchen. Returns the bill the order joined. */
   const send = async (): Promise<Bill | null> => {
     if (!cart.length) return bill
-    if (orderType === 'dine_in' && !bill && !tableId) {
+    if (orderType === 'dine_in' && !bill && !tableId && !card) {
       setModal('tables')
-      toast('Choose a table for this dine-in order', 'info')
+      toast('Choose a table (or tap a card) for this dine-in order', 'info')
       return null
     }
     setBusy(true)
     try {
       const r = bill
         ? await call<{ bill: Bill; order?: Order }>(ordersEndpoints.billAction(bill.id, 'orders'), { body: { lines: linesPayload() } })
-        : await call<{ bill: Bill; order?: Order }>(ordersEndpoints.orders, { body: { type: orderType, tableId: orderType === 'dine_in' ? tableId : null, lines: linesPayload() } })
+        : await call<{ bill: Bill; order?: Order }>(ordersEndpoints.orders, { body: { type: orderType, tableId: orderType === 'dine_in' && !card ? tableId : null, cardId: card?.id ?? null, lines: linesPayload() } })
       setCart([])
       setBillId(r.bill?.id ?? null)
       setTableId(null)
+      setCard(null)
       toast(`Sent to kitchen${r.bill ? ` · ${r.bill.label}` : ''}`)
       printKitchen(r.order)
       await loadBoot()
@@ -127,7 +135,7 @@ export function useRegisterOrder(data: RegisterData, token: string) {
   /** Takeaway / delivery with a fresh cart pays in one step; otherwise the round is sent first and the bill is paid. */
   const openPay = async () => {
     if (!cart.length && !bill) return
-    if ((bill || orderType === 'dine_in') && cart.length && !(await send())) return
+    if ((bill || card || orderType === 'dine_in') && cart.length && !(await send())) return
     setModal('pay')
   }
 
@@ -185,15 +193,45 @@ export function useRegisterOrder(data: RegisterData, token: string) {
       setBillId(null)
       setTableId(t.id)
     }
+    setCard(null)
     setCartOpen(true)
   }
   const openBill = (b: Bill) => {
     setBillId(b.id)
     setTableId(null)
+    setCard(null)
     setOrderType(b.type)
     setModal(null)
     setCartOpen(true)
   }
+  /**
+   * An RFID card tapped on the reader: a table's key card opens that table; a tab card opens its bill,
+   * or starts a new order on the card. Items already in the cart go with it.
+   */
+  const tapCard = (uid: string) => attempt(async () => {
+    const r = await call<CardTap>(ordersEndpoints.cardTap, { body: { uid } })
+    if (r.kind === 'table') {
+      const t = tables.find((x) => x.id === r.table.id)
+      if (!t) throw new Error('That table is not in this outlet')
+      return pickTable(t)
+    }
+    if (cart.length && billId && billId !== r.billId && !(await confirm({ title: `Switch to ${r.card.label}?`, message: 'Items not sent yet stay in the cart and will go to this card.', confirmLabel: 'Switch' }))) return
+    setModal(null)
+    setTableId(null)
+    if (r.billId) {
+      setBillId(r.billId)
+      setCard(null)
+      setOrderType(boot?.bills.find((b) => b.id === r.billId)?.type ?? 'dine_in')
+      if (!boot?.bills.some((b) => b.id === r.billId)) await loadBoot()
+      toast(`${r.card.label} · bill opened`)
+    } else {
+      setBillId(null)
+      setCard(r.card)
+      setOrderType('dine_in')
+      toast(`${r.card.label} · new order`)
+    }
+    setCartOpen(true)
+  })
   const mergeInto = (from: Bill) => attempt(async () => {
     await call(ordersEndpoints.billAction(bill!.id, 'merge'), { body: { fromBillId: from.id } })
     toast(`${from.label} merged`)
@@ -242,7 +280,7 @@ export function useRegisterOrder(data: RegisterData, token: string) {
     settings, money, crm, bill, table, cart, orderType, chooseType, tableId, discount, setDiscount, modal, setModal, modItem, setModItem,
     receipt, setReceipt, busy, cartOpen, setCartOpen, cartSubtotal, subtotal, discountAmount, preview, itemCount, contextLabel,
     pushLine, addItem, addCustom, setQty, reset, send, openPay, pay, reprint,
-    pickTable, openBill, mergeInto, moveTo, split, cancelBill, accept, reject, voidLine,
+    card, tapCard, pickTable, openBill, mergeInto, moveTo, split, cancelBill, accept, reject, voidLine,
   }
 }
 

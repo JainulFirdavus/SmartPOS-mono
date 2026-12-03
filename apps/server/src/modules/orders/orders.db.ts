@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { createDb } from '../../core'
 
 /**
- * Tables: settings, tables, bills, orders, order_items, invoices, customers, feedback, counters, drawer_events, shifts
+ * Tables: settings, tables, bills, orders, order_items, invoices, customers, feedback, counters, drawer_events, shifts, rfid_cards
  * (schema "orders").
  */
 export const db = createDb('orders', { max: 10 })

@@ -5675,7 +5675,7 @@
         "tags": [
           "Orders"
         ],
-        "summary": "Update a table (name, area, seats, RFID card).",
+        "summary": "Update a table (name, area, seats, RFID card, floor plan place).",
         "description": "**Who can call:** Owner or manager token.",
         "operationId": "orders_put_tables_id",
         "parameters": [
@@ -5890,6 +5890,393 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "description": "The restaurant’s plan does not include this feature or limit (code \"plan_required\").",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/orders/tables/layout": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Floor plan: save the place (percent of the 3:2 area floor), size and shape of many tables.",
+        "description": "**Who can call:** Owner or manager token.",
+        "operationId": "orders_post_tables_layout",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "tables": [
+                  {
+                    "id": "…",
+                    "planX": 10,
+                    "planY": 20,
+                    "planW": 9,
+                    "planH": 13,
+                    "shape": "round"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "description": "The restaurant’s plan does not include this feature or limit (code \"plan_required\").",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/orders/cards": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "RFID tab cards with their open bill (if any).",
+        "description": "**Who can call:** Any staff token or any paired device token of the restaurant.",
+        "operationId": "orders_get_cards",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "description": "The restaurant’s plan does not include this feature or limit (code \"plan_required\").",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Register an RFID tab card.",
+        "description": "**Who can call:** Owner or manager token.",
+        "operationId": "orders_post_cards",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "uid": "04A31B2C",
+                "label": "Card 12",
+                "color": "#3b82f6"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "description": "The restaurant’s plan does not include this feature or limit (code \"plan_required\").",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/orders/cards/{id}": {
+      "put": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Rename, recolour, replace the number of, or turn off a card.",
+        "description": "**Who can call:** Owner or manager token.",
+        "operationId": "orders_put_cards_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "description": "The restaurant’s plan does not include this feature or limit (code \"plan_required\").",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Remove a card without an open bill.",
+        "description": "**Who can call:** Owner or manager token.",
+        "operationId": "orders_delete_cards_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "description": "The restaurant’s plan does not include this feature or limit (code \"plan_required\").",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/orders/cards/tap": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "A card tapped on the POS: { kind: \"table\", table } for a table key card, or { kind: \"card\", card, billId } for a tab card (billId null = start a new order; send it with cardId on POST /orders).",
+        "description": "**Who can call:** POS staff token: owner, manager, cashier or waiter (PIN sign-in on a paired POS).",
+        "operationId": "orders_post_cards_tap",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "uid": "04A31B2C"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -6320,7 +6707,7 @@
         "tags": [
           "Orders"
         ],
-        "summary": "New POS / mobile POS order (sent to the kitchen).",
+        "summary": "New POS / mobile POS order (sent to the kitchen). Dine-in needs tableId, billId or cardId (RFID tab card: joins or opens the card bill).",
         "description": "**Who can call:** POS staff token: owner, manager, cashier or waiter (PIN sign-in on a paired POS).",
         "operationId": "orders_post_orders",
         "security": [

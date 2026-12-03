@@ -11,6 +11,7 @@ import { CategoryColor } from '../../menu/components/category-color'
 import type { MenuData } from '../../menu/menu-editor.types'
 import { useAdmin, useAdminEvents } from '../../session'
 import { type SettingsTabProps } from '../settings.config'
+import { CustomPresetsEditor } from '../custom-presets'
 
 /** How the POS screen lays out the menu and the cart, plus the customer display message. */
 export function PosTab({ s, set, setIn, onOpenAppearance }: SettingsTabProps & { onOpenAppearance: () => void }) {
@@ -48,6 +49,10 @@ export function PosTab({ s, set, setIn, onOpenAppearance }: SettingsTabProps & {
             </div>
           </Card>
         )}
+
+        <Card><CardHeader title="Custom item quick picks" subtitle="Buttons in the POS Custom item popup, in this order" />
+          <CustomPresetsEditor value={s.customPresets} onChange={(v) => set('customPresets', v)} currency={s.currency} />
+        </Card>
 
         <CategoryOrder />
 

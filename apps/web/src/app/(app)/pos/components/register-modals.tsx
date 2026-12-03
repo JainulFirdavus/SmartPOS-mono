@@ -42,7 +42,7 @@ export function RegisterModals({ data, o, menu, deviceId, canLock, onLock, onPay
       {o.modItem && <ModifierModal item={o.modItem} groups={menu.modifierGroups.filter((g) => o.modItem!.modifierGroupIds.includes(g.id))} money={money} onClose={() => o.setModItem(null)} onAdd={(l) => { o.pushLine(l); o.setModItem(null) }} />}
       {o.receipt && <ReceiptModal invoice={o.receipt.invoice} store={o.receipt.store} printLabel={data.printerMode === 'browser' ? 'Print' : `Print (${data.printerMode})`} onClose={() => o.setReceipt(null)} onPrint={o.reprint} />}
 
-      {modal === 'custom' && <CustomItemModal onClose={close} onAdd={(name, price) => { o.addCustom(name, price); close() }} />}
+      {modal === 'custom' && <CustomItemModal presets={settings.customPresets} money={money} onClose={close} onAdd={(name, price) => { o.addCustom(name, price); close() }} />}
       {modal === 'discount' && <DiscountModal value={o.discount} subtotal={o.subtotal} money={money} onClose={close} onApply={(v) => { o.setDiscount(v); close() }} />}
       {modal === 'tables' && <TablesModal tables={tables} money={money} currentBillId={bill?.id ?? null} onClose={close} onPick={(t) => void o.pickTable(t)} />}
       {modal === 'pay' && <PaymentModal subtotal={bill ? bill.subtotal : o.cartSubtotal} discount={o.discountAmount} settings={settings} money={money} crm={o.crm} onClose={close} onPay={onPay} onCustomerPrompt={onPromptPayment} />}

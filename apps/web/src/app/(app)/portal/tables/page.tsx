@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Download, ExternalLink, Pencil, Plus, Printer, QrCode, RefreshCw, Trash2 } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, IconButton, Modal, PageHeader, Spinner, UpgradeNotice, useUI } from '@/components/ui'
+import { Badge, Button, Card, EmptyState, IconButton, Modal, PageHeader, Segmented, Spinner, UpgradeNotice, useUI } from '@/components/ui'
 import { api } from '@/services/api'
 import { useData } from '@/hooks'
 import { money } from '@/lib/format'
@@ -13,6 +13,10 @@ import type { Table } from './tables.types'
 import { downloadQr } from './tables.utils'
 import { TableModal } from './components/table-modal'
 import { BulkModal } from './components/bulk-modal'
+import { FloorPlanEditor } from './components/floor-plan-editor'
+import { RfidCards } from './components/rfid-cards'
+
+type View = 'tables' | 'plan' | 'cards'
 
 export default function TablesPage() {
   const { token, has, me, currency } = useAdmin()
@@ -22,6 +26,9 @@ export default function TablesPage() {
   const [edit, setEdit] = useState<Partial<Table> | null>(null)
   const [bulk, setBulk] = useState(false)
   const [preview, setPreview] = useState<Table | null>(null)
+  const [view, setView] = useState<View>('tables')
+  // ?view=plan or ?view=cards opens that part directly.
+  useEffect(() => { const v = new URLSearchParams(window.location.search).get('view'); if (v === 'plan' || v === 'cards') setView(v) }, [])
   const [origin, setOrigin] = useState('')
   useEffect(() => setOrigin(window.location.origin), [])
   const qrUrl = (t: Table) => `${origin}/table/${t.qrToken}`
@@ -33,6 +40,10 @@ export default function TablesPage() {
     <>
       <PageHeader title="Tables & QR codes" subtitle={has('qr_ordering') ? 'Each table has its own QR code. Guests scan it to see the menu and order straight to your POS.' : 'Each table has its own QR code showing your digital menu. Upgrade to Standard to let guests order from it.'}
         actions={<><Button variant="secondary" icon={<Printer className="size-4" />} onClick={() => window.print()} disabled={!data?.length}>Print all QR codes</Button><Button variant="secondary" onClick={() => setBulk(true)}>Add many</Button><Button icon={<Plus className="size-4" />} onClick={() => setEdit({ name: '', area: areas[0] ?? 'Main', seats: 4, isActive: true })}>Table</Button></>} />
+      <div className="mb-5"><Segmented value={view} onChange={setView} options={[{ value: 'tables', label: 'Tables & QR' }, { value: 'plan', label: 'Floor plan' }, { value: 'cards', label: 'RFID cards' }]} /></div>
+      {view === 'plan' && (loading && !data ? <Spinner /> : <FloorPlanEditor tables={data ?? []} token={token!} onSaved={() => void reload()} />)}
+      {view === 'cards' && <RfidCards token={token!} currency={currency} />}
+      {view === 'tables' && <>
       {isLocal && <div className="mb-5 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning"><b>Tip:</b> you opened the admin on <b>localhost</b>, so these QR codes only work on this computer. Open the admin with this computer’s Wi-Fi IP address (for example http://192.168.1.20:3100) and the QR codes will work on guests’ phones.</div>}
       {loading && !data ? <Spinner /> : data?.length ? areas.map((area) => (
         <section key={area} className="mb-8">
@@ -59,6 +70,8 @@ export default function TablesPage() {
           </div>
         </section>
       )) : <Card><EmptyState icon={<QrCode className="size-6" />} title="No tables yet" action={<Button onClick={() => setBulk(true)}>Create tables T1–T10</Button>}>Create your tables, then print their QR codes and stick them on the tables.</EmptyState></Card>}
+
+      </>}
 
       {/* Printable QR sheet (only visible when printing) */}
       <div className="print-sheet hidden print:block">

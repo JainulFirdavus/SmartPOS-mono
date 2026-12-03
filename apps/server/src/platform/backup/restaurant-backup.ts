@@ -35,6 +35,7 @@ const TABLES: { table: string; where: string }[] = [
   { table: 'orders.counters', where: 'merchant_id = $1' },
   { table: 'orders.tables', where: 'merchant_id = $1' },
   { table: 'orders.customers', where: 'merchant_id = $1' },
+  { table: 'orders.rfid_cards', where: 'merchant_id = $1' },
   { table: 'orders.bills', where: 'merchant_id = $1' },
   { table: 'orders.orders', where: 'merchant_id = $1' },
   { table: 'orders.order_items', where: 'merchant_id = $1' },

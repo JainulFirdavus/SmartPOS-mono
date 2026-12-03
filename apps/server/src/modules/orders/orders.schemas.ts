@@ -45,6 +45,8 @@ export const settingsBody = z.object({
   duitnowQrImage: z.string().max(1_500_000), receiptFooter: z.string().max(200), ticker: z.string().max(400), defaultOrderType: z.enum(['dine_in', 'takeaway']),
   qrAutoAccept: z.boolean(), qrRequireName: z.boolean(), qrAllowTakeaway: z.boolean(), kioskDineIn: z.boolean(), kioskAutoAccept: z.boolean(),
   kioskQuickNotes: z.array(z.string().trim().min(1).max(40)).max(16),
+  /** POS custom item quick picks: a name, and a price when it is always the same (then one tap adds it). */
+  customPresets: z.array(z.object({ name: z.string().trim().min(1).max(40), price: z.number().min(0).max(1_000_000).nullish() })).max(30),
   kioskLayout: z.object({
     theme: z.object({ style: z.enum(['classic', 'aurora']), mode: z.enum(['light', 'dark']), accent: z.union([hex, z.literal('')]) }).partial(),
     font: z.enum(['brand', 'modern', 'rounded', 'elegant', 'bold']),

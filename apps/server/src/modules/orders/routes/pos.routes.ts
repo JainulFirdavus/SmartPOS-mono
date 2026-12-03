@@ -35,12 +35,12 @@ export async function posRoutes(app: FastifyInstance) {
   /** New order from the POS / mobile POS (accepted immediately → kitchen). */
   app.post('/orders', pos, async (req, reply) => {
     const mid = merchantId(req)
-    const b = parse(z.object({ type: z.enum(['dine_in', 'takeaway', 'delivery']), tableId: z.string().uuid().nullish(), billId: z.string().uuid().nullish(), lines, note: z.string().max(300).nullish(), customerName: z.string().max(60).nullish(), customerPhone: z.string().max(20).nullish(), guests: z.number().int().min(1).max(99).optional() }), req.body)
-    if (b.type === 'dine_in' && !b.tableId && !b.billId) throw badRequest('Choose a table for dine-in orders')
+    const b = parse(z.object({ type: z.enum(['dine_in', 'takeaway', 'delivery']), tableId: z.string().uuid().nullish(), billId: z.string().uuid().nullish(), cardId: z.string().uuid().nullish(), lines, note: z.string().max(300).nullish(), customerName: z.string().max(60).nullish(), customerPhone: z.string().max(20).nullish(), guests: z.number().int().min(1).max(99).optional() }), req.body)
+    if (b.type === 'dine_in' && !b.tableId && !b.billId && !b.cardId) throw badRequest('Choose a table (or tap a card) for dine-in orders')
     const channel = channelOf(req)
     if (channel === 'MOBILE') await assertFeature(req, 'mobile_pos')
     const resolved = await priceOrderLines(mid, channel, b.lines as LineInput[], true)
-    const order = await createOrder({ mid, oid: await outletOf(req), channel, type: b.type, tableId: b.tableId, billId: b.billId, lines: resolved, customerName: b.customerName, customerPhone: b.customerPhone, note: b.note, deviceId: req.auth?.typ === 'user' ? req.auth.did : null, createdBy: actorName(req), accept: true, guests: b.guests })
+    const order = await createOrder({ mid, oid: await outletOf(req), channel, type: b.type, tableId: b.tableId, billId: b.billId, cardId: b.cardId, lines: resolved, customerName: b.customerName, customerPhone: b.customerPhone, note: b.note, deviceId: req.auth?.typ === 'user' ? req.auth.did : null, createdBy: actorName(req), accept: true, guests: b.guests })
     reply.code(201)
     return { order, bill: order.billId ? await billDetail(order.billId) : null }
   })

@@ -6,7 +6,7 @@ export type Settings = {
   tax_rate: number; tax_label: string; tax_number: string; service_charge_rate: number; cash_rounding: boolean
   payment_methods: Record<string, boolean>; duitnow_qr_image: string; receipt_footer: string; ticker: string
   default_order_type: OrderType; qr_auto_accept: boolean; qr_require_name: boolean; qr_allow_takeaway: boolean
-  kiosk_dine_in: boolean; kiosk_auto_accept: boolean; kiosk_quick_notes: string[]; kiosk_layout: Record<string, unknown>; pos_theme: string; pos_layout: Record<string, unknown>
+  kiosk_dine_in: boolean; kiosk_auto_accept: boolean; kiosk_quick_notes: string[]; custom_presets: { name: string; price?: number | null }[]; kiosk_layout: Record<string, unknown>; pos_theme: string; pos_layout: Record<string, unknown>
   appearance: { admin: { style: string; mode: string; accent: string }; pos: { style: string; mode: string; accent: string }; glassPopups?: boolean }
   kds: { colorBy: 'type' | 'channel' | 'station' | 'off'; itemFlow?: 'start_done' | 'done_only'; types: Record<string, string>; channels: Record<string, string>; stations?: { key: string; name: string; color: string }[] }
   printer: { mode: string; width: number; autoPrint: boolean; openDrawerOnCash: boolean; drawerPin: number; host: string; port: number; kitchenMode: string; kitchenHost: string; kitchenPort: number }
@@ -23,6 +23,8 @@ export type CreateOrderInput = {
   type: OrderType
   tableId?: string | null
   billId?: string | null
+  /** RFID tab card: the order joins the card's open bill (opened if needed). */
+  cardId?: string | null
   lines: OrderLine[]
   customerName?: string | null
   customerPhone?: string | null

@@ -12,8 +12,8 @@ export async function settingsRoutes(app: FastifyInstance) {
     const mid = merchantId(req)
     const data = parse(settingsBody, req.body)
     if (data.duitnowQrImage && !/^(data:image\/(png|jpeg|webp);base64,|https?:\/\/|\/api\/)/.test(data.duitnowQrImage)) throw badRequest('The DuitNow QR must be an image')
-    // updateSet sends arrays as Postgres arrays; this one is a jsonb list, so send it as JSON.
-    const values: Record<string, unknown> = { ...data, kioskQuickNotes: data.kioskQuickNotes && JSON.stringify(data.kioskQuickNotes) }
+    // updateSet sends arrays as Postgres arrays; these are jsonb lists, so send them as JSON.
+    const values: Record<string, unknown> = { ...data, kioskQuickNotes: data.kioskQuickNotes && JSON.stringify(data.kioskQuickNotes), customPresets: data.customPresets && JSON.stringify(data.customPresets) }
     const set = updateSet(values, 2)
     if (!set.count) throw badRequest('Nothing to update')
     const row = await db.one(`UPDATE settings SET ${set.sql}, updated_at = now() WHERE merchant_id = $1 RETURNING *`, [mid, ...set.values])

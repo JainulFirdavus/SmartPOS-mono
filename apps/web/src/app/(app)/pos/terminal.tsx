@@ -13,6 +13,7 @@ import { ProductGrid } from './components/product-grid'
 import { ProductSearch } from './components/product-search'
 import { RegisterModals } from './components/register-modals'
 import { TableCalls } from './components/table-calls'
+import { useCardScanner } from './hooks/use-card-scanner'
 import { useCustomerDisplay } from './hooks/use-customer-display'
 import { useRegisterData } from './hooks/use-register-data'
 import { useRegisterOrder } from './hooks/use-register-order'
@@ -31,6 +32,8 @@ export default function Terminal({ token, mode, deviceType, deviceId, onLock }: 
   const scroller = useRef<HTMLDivElement>(null)
   const jumping = useRef(0)
   const names = o.settings?.posLayout?.view === 'names'
+  // RFID card reader: works on the register and over the Tables / Bills popups, not while paying or editing.
+  useCardScanner((uid) => void o.tapCard(uid), !!boot && (!o.modal || o.modal === 'tables' || o.modal === 'bills'))
 
   const items = useMemo(() => {
     const all = (menu?.categories ?? []).flatMap((c) => c.items)
